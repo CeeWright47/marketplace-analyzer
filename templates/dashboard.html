@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Marketplace Analyzer Pro</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f5f5;
+        }
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .navbar h1 { font-size: 1.5em; }
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        .status-banner {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .status-banner.inactive {
+            background: #fff3cd;
+            border-left: 5px solid #ffc107;
+        }
+        .status-banner.active {
+            background: #d4edda;
+            border-left: 5px solid #28a745;
+        }
+        .submit-form {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+        input[type="text"], select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+        }
+        input[type="text"]:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .btn:hover {
+            opacity: 0.9;
+        }
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .requests-table {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th {
+            background: #f8f9fa;
+            padding: 15px;
+            text-align: left;
+            font-weight: bold;
+            border-bottom: 2px solid #dee2e6;
+        }
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #dee2e6;
+        }
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+        .status-pending { background: #fff3cd; color: #856404; }
+        .status-processing { background: #cce5ff; color: #004085; }
+        .status-completed { background: #d4edda; color: #155724; }
+        .status-failed { background: #f8d7da; color: #721c24; }
+        .download-btn {
+            background: #28a745;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-size: 0.9em;
+        }
+        .subscribe-btn {
+            background: #ffc107;
+            color: #333;
+            padding: 12px 30px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            display: inline-block;
+            margin-top: 15px;
+        }
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+        .tab-btn {
+            background: white;
+            color: #667eea;
+            padding: 15px 30px;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        .tab-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .tab-btn:hover {
+            opacity: 0.8;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        
+        /* Autocomplete Dropdown */
+        .autocomplete-container {
+            position: relative;
+        }
+        .autocomplete-suggestions {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 2px solid #667eea;
+            border-top: none;
+            border-radius: 0 0 8px 8px;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 1000;
+            display: none;
+        }
+        .autocomplete-suggestions.active {
+            display: block;
+        }
+        .autocomplete-item {
+            padding: 10px 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .autocomplete-item:hover {
+            background: #f0f0ff;
+        }
+        
+        /* Loading Overlay */
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+        }
+        .loading-overlay.active {
+            display: flex;
+        }
+        .loading-content {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            text-align: center;
+            max-width: 500px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 6px solid #f3f3f3;
+            border-top: 6px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 20px;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            width: 0%;
+            transition: width 0.3s ease;
+            border-radius: 10px;
+        }
+        .loading-text {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .loading-subtext {
+            color: #666;
+            font-size: 0.95em;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1><a href="/dashboard" style="color: white; text-decoration: none;">🔍 Marketplace Analyzer Pro</a></h1>
+        <div>
+            <a href="/dashboard">Dashboard</a>
+            <a href="/settings">Settings</a>
+            <span style="margin-left: 20px;">{{ user.email }}</span>
+            <a href="/logout">Logout</a>
+        </div>
+    </div>
+
+    <div class="container">
+        {% if user.subscription_status == 'active' %}
+        <div class="status-banner {% if user.subscription_plan == 'free' %}inactive{% else %}active{% endif %}">
+            {% if user.subscription_plan == 'free' %}
+            <h3>🆓 Free Plan</h3>
+            <p>
+                Searches today: {{ user.searches_today }}/1 | Results: 10 items max
+                <a href="/subscribe" style="color: #667eea; font-weight: bold; margin-left: 20px;">⬆ Upgrade for Unlimited</a>
+            </p>
+            {% else %}
+            <h3>✓ {{ user.subscription_plan|upper }} Plan Active</h3>
+            <p>
+                Subscription active until {{ user.subscription_end.strftime('%B %d, %Y') if user.subscription_end else 'N/A' }}
+                {% if user.subscription_plan == 'basic' %}
+                    | Searches today: {{ user.searches_today }}/20
+                {% elif user.subscription_plan in ['pro', 'power'] %}
+                    | Unlimited searches & items
+                {% endif %}
+            </p>
+            {% endif %}
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('new-query')">📝 New Query</button>
+            <button class="tab-btn" onclick="switchTab('my-reports')">📊 My Reports</button>
+        </div>
+
+        <!-- Tab 1: New Query -->
+        <div id="new-query" class="tab-content active">
+            <div class="submit-form">
+                <h2 style="margin-bottom: 20px;">🔍 Search Marketplace</h2>
+                <p style="color: #666; margin-bottom: 25px;">Find profitable deals in your area with AI-powered analysis</p>
+                <form id="scrapeForm">
+                    <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 15px;">
+                        <div class="form-group">
+                            <label>🏛️ City:</label>
+                            <div class="autocomplete-container">
+                                <input type="text" id="city" placeholder="Start typing city name..." required autocomplete="off">
+                                <div id="city-suggestions" class="autocomplete-suggestions"></div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>🗺️ State:</label>
+                            <select id="state" required>
+                                <option value="">Select State</option>
+                                <option value="AL">Alabama</option>
+                                <option value="AK">Alaska</option>
+                                <option value="AZ">Arizona</option>
+                                <option value="AR">Arkansas</option>
+                                <option value="CA">California</option>
+                                <option value="CO">Colorado</option>
+                                <option value="CT">Connecticut</option>
+                                <option value="DE">Delaware</option>
+                                <option value="FL">Florida</option>
+                                <option value="GA">Georgia</option>
+                                <option value="HI">Hawaii</option>
+                                <option value="ID">Idaho</option>
+                                <option value="IL">Illinois</option>
+                                <option value="IN">Indiana</option>
+                                <option value="IA">Iowa</option>
+                                <option value="KS">Kansas</option>
+                                <option value="KY">Kentucky</option>
+                                <option value="LA">Louisiana</option>
+                                <option value="ME">Maine</option>
+                                <option value="MD">Maryland</option>
+                                <option value="MA">Massachusetts</option>
+                                <option value="MI">Michigan</option>
+                                <option value="MN">Minnesota</option>
+                                <option value="MS">Mississippi</option>
+                                <option value="MO">Missouri</option>
+                                <option value="MT">Montana</option>
+                                <option value="NE">Nebraska</option>
+                                <option value="NV">Nevada</option>
+                                <option value="NH">New Hampshire</option>
+                                <option value="NJ">New Jersey</option>
+                                <option value="NM">New Mexico</option>
+                                <option value="NY">New York</option>
+                                <option value="NC">North Carolina</option>
+                                <option value="ND">North Dakota</option>
+                                <option value="OH">Ohio</option>
+                                <option value="OK">Oklahoma</option>
+                                <option value="OR">Oregon</option>
+                                <option value="PA">Pennsylvania</option>
+                                <option value="RI">Rhode Island</option>
+                                <option value="SC">South Carolina</option>
+                                <option value="SD">South Dakota</option>
+                                <option value="TN">Tennessee</option>
+                                <option value="TX">Texas</option>
+                                <option value="UT">Utah</option>
+                                <option value="VT">Vermont</option>
+                                <option value="VA">Virginia</option>
+                                <option value="WA">Washington</option>
+                                <option value="WV">West Virginia</option>
+                                <option value="WI">Wisconsin</option>
+                                <option value="WY">Wyoming</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>📍 Radius:</label>
+                            <select id="radius">
+                                <option value="5">5 miles</option>
+                                <option value="10">10 miles</option>
+                                <option value="20" selected>20 miles</option>
+                                <option value="40">40 miles</option>
+                                <option value="60">60 miles</option>
+                                <option value="80">80 miles</option>
+                                <option value="100">100 miles</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>🔍 Keywords (Optional):</label>
+                        <input type="text" id="keywords" placeholder="e.g., iPhone, MacBook, Canon camera, etc.">
+                        <small style="color: #666; display: block; margin-top: 5px;">Leave blank to search all items, or enter specific products/brands</small>
+                    </div>
+                    <div class="form-group">
+                        <label>📦 Category:</label>
+                        <select id="category">
+                            <option value="">All Categories</option>
+                            <option value="electronics">Electronics</option>
+                            <option value="cameras">Cameras & Photography</option>
+                            <option value="vehicles">Vehicles</option>
+                            <option value="furniture">Furniture</option>
+                            <option value="clothing">Clothing & Accessories</option>
+                            <option value="sports">Sports & Outdoors</option>
+                            <option value="instruments">Musical Instruments</option>
+                            <option value="toys">Toys & Games</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn" id="submitBtn">🚀 Start Analysis</button>
+                </form>
+                <div id="message" style="margin-top: 20px;"></div>
+            </div>
+        </div>
+
+        <!-- Tab 2: My Reports -->
+        <div id="my-reports" class="tab-content">
+            <div class="requests-table">
+                <h2 style="margin-bottom: 20px;">Your Analysis Reports</h2>
+                {% if requests %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Category</th>
+                            <th>Items Found</th>
+                            <th>BUY Deals</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for req in requests %}
+                        <tr>
+                            <td>{{ req.created_at.strftime('%m/%d/%Y %I:%M %p') }}</td>
+                            <td>{{ req.category }}</td>
+                            <td>{{ req.items_found }}</td>
+                            <td>{{ req.buy_recommendations }}</td>
+                            <td>
+                                <span class="status-badge status-{{ req.status }}">
+                                    {{ req.status.upper() }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if req.status == 'completed' %}
+                                <a href="/report/{{ req.id }}" class="download-btn" style="background: #667eea;">🔍 View Results</a>
+                                <a href="/download/{{ req.id }}" class="download-btn" style="background: #28a745; margin-left: 10px; padding: 8px 12px; font-size: 0.85em;">📥 Excel</a>
+                                {% elif req.status == 'failed' %}
+                                <span style="color: red;">{{ req.error_message[:50] }}</span>
+                                {% else %}
+                                <span style="color: #666;">Processing...</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p style="text-align: center; color: #666; padding: 40px 0;">
+                    No analysis reports yet. Submit a URL in the "New Query" tab to get started!
+                </p>
+                {% endif %}
+            </div>
+        </div>
+
+        {% else %}
+        <div class="status-banner inactive">
+            <h3>⚠ No Active Subscription</h3>
+            <p>Subscribe now to start analyzing marketplace listings and finding profitable deals!</p>
+            <a href="/subscribe" class="subscribe-btn">Subscribe for $29/month</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <div class="loading-text" id="loadingText">🔍 Analyzing Marketplace...</div>
+            <div class="loading-subtext" id="loadingSubtext">Searching for profitable deals in your area</div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let progressInterval;
+        
+        function showLoader(message, subtext) {
+            const overlay = document.getElementById('loadingOverlay');
+            const loadingText = document.getElementById('loadingText');
+            const loadingSubtext = document.getElementById('loadingSubtext');
+            const progressFill = document.getElementById('progressFill');
+            
+            loadingText.textContent = message || '🔍 Analyzing Marketplace...';
+            loadingSubtext.textContent = subtext || 'Searching for profitable deals in your area';
+            overlay.classList.add('active');
+            
+            // Animate progress bar
+            let progress = 0;
+            progressFill.style.width = '0%';
+            
+            progressInterval = setInterval(() => {
+                progress += Math.random() * 15;
+                if (progress > 90) progress = 90; // Cap at 90% until complete
+                progressFill.style.width = progress + '%';
+            }, 800);
+        }
+        
+        function hideLoader() {
+            const overlay = document.getElementById('loadingOverlay');
+            const progressFill = document.getElementById('progressFill');
+            
+            // Complete the progress bar
+            progressFill.style.width = '100%';
+            
+            clearInterval(progressInterval);
+            
+            setTimeout(() => {
+                overlay.classList.remove('active');
+                progressFill.style.width = '0%';
+            }, 500);
+        }
+        
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        document.getElementById('scrapeForm')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const btn = document.getElementById('submitBtn');
+            const msg = document.getElementById('message');
+            const city = document.getElementById('city').value;
+            const state = document.getElementById('state').value.toUpperCase();
+            const radius = document.getElementById('radius').value;
+            const keywords = document.getElementById('keywords').value;
+            const category = document.getElementById('category').value;
+            
+            btn.disabled = true;
+            btn.textContent = '⏳ Starting analysis...';
+            msg.innerHTML = '';
+            
+            // Show loading overlay
+            const searchDesc = keywords || category || 'items';
+            showLoader(
+                `🔍 Searching ${city}, ${state}...`,
+                `Looking for ${searchDesc} within ${radius} miles`
+            );
+            
+            try {
+                const response = await fetch('/api/submit-analysis', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ city, state, radius, keywords, category })
+                });
+                
+                // Check if redirected to login
+                if (response.redirected || response.status === 302) {
+                    window.location.href = '/login';
+                    return;
+                }
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    // Update loader message
+                    document.getElementById('loadingText').textContent = '✓ Analysis Started!';
+                    document.getElementById('loadingSubtext').textContent = 'AI is analyzing deals...';
+                    document.getElementById('progressFill').style.width = '100%';
+                    
+                    msg.innerHTML = `<div style="background: #d4edda; color: #155724; padding: 15px; border-radius: 8px; border-left: 4px solid #28a745;">
+                        <strong>✓ Analysis Started!</strong><br>
+                        ${data.message}<br>
+                        <small>Switching to History tab in 3 seconds...</small>
+                    </div>`;
+                    document.getElementById('city').value = '';
+                    document.getElementById('state').value = '';
+                    document.getElementById('keywords').value = '';
+                    
+                    // Hide loader and switch tabs
+                    setTimeout(() => {
+                        hideLoader();
+                        switchTab('my-reports');
+                        location.reload();
+                    }, 3000);
+                } else {
+                    hideLoader();
+                    msg.innerHTML = `<div style="background: #f8d7da; color: #721c24; padding: 15px; border-radius: 8px; border-left: 4px solid #dc3545;">
+                        <strong>✗ Error:</strong> ${data.error || 'Request failed'}
+                    </div>`;
+                }
+            } catch (error) {
+                hideLoader();
+                msg.innerHTML = `<div style="background: #f8d7da; color: #721c24; padding: 15px; border-radius: 8px; border-left: 4px solid #dc3545;">
+                    <strong>✗ Network error.</strong> Please log in again or check your connection.
+                </div>`;
+                console.error('Submission error:', error);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '🚀 Start Analysis';
+            }
+        });
+
+        // City Autocomplete
+        const cities = [
+            "New York", "Los Angeles", "Chicago", "Houston", "Phoenix", "Philadelphia", 
+            "San Antonio", "San Diego", "Dallas", "San Jose", "Austin", "Jacksonville",
+            "Fort Worth", "Columbus", "Charlotte", "San Francisco", "Indianapolis", "Seattle",
+            "Denver", "Boston", "Nashville", "Detroit", "Portland", "Las Vegas", "Memphis",
+            "Louisville", "Baltimore", "Milwaukee", "Albuquerque", "Tucson", "Fresno",
+            "Sacramento", "Kansas City", "Mesa", "Atlanta", "Omaha", "Colorado Springs",
+            "Raleigh", "Miami", "Cleveland", "Tulsa", "Oakland", "Minneapolis", "Wichita",
+            "Arlington", "Tampa", "Orlando", "St. Louis", "Pittsburgh", "Cincinnati",
+            "Greensboro", "Newark", "Plano", "Henderson", "Lincoln", "Buffalo", "Jersey City",
+            "Chula Vista", "Fort Wayne", "Chandler", "St. Petersburg", "Laredo", "Durham",
+            "Irvine", "Madison", "Norfolk", "Lubbock", "Gilbert", "Winston-Salem", "Glendale",
+            "Reno", "Hialeah", "Garland", "Scottsdale", "Boise", "Richmond", "Spokane",
+            "Des Moines", "Tacoma", "Canton"
+        ];
+
+        const cityInput = document.getElementById('city');
+        const citySuggestions = document.getElementById('city-suggestions');
+
+        cityInput?.addEventListener('input', function() {
+            const value = this.value.toLowerCase();
+            citySuggestions.innerHTML = '';
+            
+            if (value.length < 1) {
+                citySuggestions.classList.remove('active');
+                return;
+            }
+
+            const matches = cities.filter(city => 
+                city.toLowerCase().includes(value)
+            ).slice(0, 10); // Limit to 10 suggestions
+
+            if (matches.length > 0) {
+                matches.forEach(city => {
+                    const div = document.createElement('div');
+                    div.className = 'autocomplete-item';
+                    div.textContent = city;
+                    div.addEventListener('click', function() {
+                        cityInput.value = city;
+                        citySuggestions.classList.remove('active');
+                    });
+                    citySuggestions.appendChild(div);
+                });
+                citySuggestions.classList.add('active');
+            } else {
+                citySuggestions.classList.remove('active');
+            }
+        });
+
+        // Close suggestions when clicking outside
+        document.addEventListener('click', function(e) {
+            if (e.target !== cityInput) {
+                citySuggestions.classList.remove('active');
+            }
+        });
+
+        // Handle keyboard navigation
+        cityInput?.addEventListener('keydown', function(e) {
+            const items = citySuggestions.querySelectorAll('.autocomplete-item');
+            const activeItem = citySuggestions.querySelector('.autocomplete-item:hover');
+            
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                if (items.length > 0) {
+                    if (!activeItem) {
+                        items[0].classList.add('hover');
+                    } else {
+                        const next = activeItem.nextElementSibling;
+                        if (next) {
+                            activeItem.classList.remove('hover');
+                            next.classList.add('hover');
+                        }
+                    }
+                }
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                if (activeItem) {
+                    const prev = activeItem.previousElementSibling;
+                    if (prev) {
+                        activeItem.classList.remove('hover');
+                        prev.classList.add('hover');
+                    }
+                }
+            } else if (e.key === 'Enter' && activeItem) {
+                e.preventDefault();
+                cityInput.value = activeItem.textContent;
+                citySuggestions.classList.remove('active');
+            }
+        });
+    </script>
+</body>
+</html>

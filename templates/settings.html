@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - Marketplace Analyzer Pro</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f5f5;
+        }
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .navbar h1 { font-size: 1.5em; }
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        .settings-header {
+            margin-bottom: 30px;
+        }
+        .settings-header h2 {
+            font-size: 2em;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .settings-header p {
+            color: #666;
+        }
+        .settings-section {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .section-title {
+            font-size: 1.3em;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            max-width: 400px;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+        }
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .form-group-inline {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .form-group-inline .form-group {
+            flex: 1;
+            min-width: 250px;
+        }
+        .toggle-switch {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        .toggle-switch label {
+            margin: 0;
+            flex: 1;
+        }
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 26px;
+        }
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 26px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        input:checked + .slider {
+            background-color: #667eea;
+        }
+        input:checked + .slider:before {
+            transform: translateX(24px);
+        }
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .btn-primary:hover {
+            opacity: 0.9;
+        }
+        .btn-secondary {
+            background: #f8f9fa;
+            color: #333;
+            border: 2px solid #ddd;
+        }
+        .btn-secondary:hover {
+            background: #e9ecef;
+        }
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+        .btn-danger:hover {
+            background: #c82333;
+        }
+        .plan-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .info-row:last-child {
+            border-bottom: none;
+        }
+        .info-label {
+            font-weight: 600;
+            color: #666;
+        }
+        .info-value {
+            color: #333;
+        }
+        .danger-zone {
+            background: #fff5f5;
+            border: 2px solid #feb2b2;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        .danger-zone h4 {
+            color: #c53030;
+            margin-bottom: 10px;
+        }
+        .danger-zone p {
+            color: #742a2a;
+            margin-bottom: 15px;
+            font-size: 0.95em;
+        }
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+            border: 1px solid #c3e6cb;
+        }
+        .success-message.show {
+            display: block;
+        }
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+            border: 1px solid #f5c6cb;
+        }
+        .error-message.show {
+            display: block;
+        }
+        .form-error {
+            color: #dc3545;
+            font-size: 0.875em;
+            margin-top: 5px;
+            display: none;
+        }
+        .form-error.show {
+            display: block;
+        }
+        input.error, select.error {
+            border-color: #dc3545;
+        }
+        .billing-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .billing-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding: 15px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .billing-row:last-of-type {
+            border-bottom: none;
+        }
+        .billing-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .billing-label {
+            font-size: 0.9em;
+            color: #666;
+            font-weight: 500;
+        }
+        .billing-value {
+            font-size: 1em;
+            color: #333;
+            font-weight: 600;
+        }
+        .billing-subtext {
+            font-size: 0.85em;
+            color: #888;
+            margin-top: 2px;
+        }
+        .status-active {
+            color: #28a745;
+        }
+        .status-trialing {
+            color: #667eea;
+        }
+        .status-canceled {
+            color: #dc3545;
+        }
+        .status-past_due {
+            color: #ffc107;
+        }
+        .btn-link {
+            background: none;
+            border: none;
+            color: #667eea;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9em;
+            padding: 5px 10px;
+            transition: opacity 0.3s;
+        }
+        .btn-link:hover {
+            opacity: 0.7;
+            text-decoration: underline;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            animation: fadeIn 0.3s;
+        }
+        .modal.show {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .modal-header {
+            font-size: 1.5em;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #333;
+        }
+        .modal-footer {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+            justify-content: flex-end;
+        }
+        .plan-option {
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .plan-option:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+        .plan-option.selected {
+            border-color: #667eea;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+        }
+        .plan-option-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .plan-option-name {
+            font-weight: 700;
+            font-size: 1.2em;
+            color: #333;
+        }
+        .plan-option-price {
+            font-weight: 700;
+            font-size: 1.3em;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .plan-option-features {
+            list-style: none;
+            padding: 0;
+            margin: 10px 0 0 0;
+        }
+        .plan-option-features li {
+            padding: 5px 0;
+            color: #666;
+            font-size: 0.9em;
+        }
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        .tab {
+            padding: 15px 25px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-size: 1em;
+            font-weight: 600;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+        .tab:hover {
+            color: #667eea;
+        }
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+    <script src="https://js.stripe.com/v3/"></script>
+</head>
+<body>
+    <div class="navbar">
+        <h1><a href="/dashboard" style="color: white; text-decoration: none;">🔍 Marketplace Analyzer Pro</a></h1>
+        <div>
+            <a href="/dashboard">Dashboard</a>
+            <a href="/settings">Settings</a>
+            <span style="margin-left: 20px;">{{ user.email }}</span>
+            <a href="/logout">Logout</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="settings-header">
+            <h2>⚙️ Settings</h2>
+            <p>Manage your account and preferences</p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    {% if category == 'success' %}
+                    <div class="success-message show">
+                        ✓ {{ message }}
+                    </div>
+                    {% elif category == 'error' %}
+                    <div class="error-message show">
+                        ✗ {{ message }}
+                    </div>
+                    {% else %}
+                    <div class="success-message show" style="background: #cce5ff; color: #004085; border-left-color: #004085;">
+                        ℹ {{ message }}
+                    </div>
+                    {% endif %}
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div id="successMessage" class="success-message">
+            ✓ Settings saved successfully!
+        </div>
+        <div id="errorMessage" class="error-message">
+            ✗ <span id="errorText">An error occurred. Please try again.</span>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('account')">👤 Account & Billing</button>
+            <button class="tab" onclick="switchTab('search')">🔍 Search & Filters</button>
+            <!-- <button class="tab" onclick="switchTab('notifications')">🔔 Notifications</button> -->
+            <button class="tab" onclick="switchTab('data')">🔒 Data & Privacy</button>
+        </div>
+
+        <!-- Account & Billing Tab -->
+        <div id="account" class="tab-content active">
+            <!-- Account Section -->
+            <div class="settings-section">
+                <div class="section-title">👤 Account</div>
+                <form id="accountForm" method="POST" action="/settings/account">
+                    <div class="form-group-inline">
+                        <div class="form-group">
+                            <label>First Name</label>
+                            <input type="text" id="firstName" name="first_name" value="{{ user.first_name or '' }}" placeholder="John">
+                            <div class="form-error" id="firstNameError">First name is required</div>
+                        </div>
+                        <div class="form-group">
+                            <label>Last Name</label>
+                            <input type="text" id="lastName" name="last_name" value="{{ user.last_name or '' }}" placeholder="Doe">
+                            <div class="form-error" id="lastNameError">Last name is required</div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" name="email" value="{{ user.email }}" readonly style="background: #f8f9fa;">
+                    </div>
+                    <div class="form-group">
+                        <label>Change Password</label>
+                        <input type="password" id="newPassword" name="new_password" placeholder="Enter new password (leave blank to keep current)" minlength="8">
+                        <div class="form-error" id="passwordError">Password must be at least 8 characters</div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </form>
+            </div>
+
+            <!-- Billing Section -->
+            <div class="settings-section">
+                <div class="section-title">💳 Billing</div>
+                
+                <!-- Row 1: Current Plan -->
+                <div class="billing-row">
+                    <div class="billing-info">
+                        <span class="billing-label">Current plan</span>
+                        <span class="billing-value">{{ user.subscription_plan|upper or 'FREE' }}</span>
+                    </div>
+                </div>
+
+                <!-- Row 2: Status & Renewal -->
+                <div class="billing-row">
+                    <div class="billing-info">
+                        <span class="billing-label">Status</span>
+                        <div>
+                            <span class="billing-value status-{{ user.subscription_status or 'inactive' }}">{{ user.subscription_status|title or 'Inactive' }}</span>
+                            {% if user.subscription_end %}
+                            <div class="billing-subtext">
+                                {% if user.subscription_status == 'active' %}
+                                Renews on {{ user.subscription_end.strftime('%b %d, %Y') if user.subscription_end else 'N/A' }}
+                                {% elif user.subscription_status == 'trialing' %}
+                                Trial ends on {{ user.subscription_end.strftime('%b %d, %Y') if user.subscription_end else 'N/A' }}
+                                {% elif user.subscription_status == 'cancelled' %}
+                                Access until {{ user.subscription_end.strftime('%b %d, %Y') if user.subscription_end else 'N/A' }}
+                                {% endif %}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Row 3: Payment Method -->
+                {% if user.subscription_plan and user.subscription_plan != 'free' %}
+                <div class="billing-row">
+                    <div class="billing-info">
+                        <span class="billing-label">Payment method</span>
+                        <div>
+                            <span class="billing-value">
+                                {% if user.payment_brand %}
+                                {{ user.payment_brand }} •••• {{ user.payment_last4 or '****' }}
+                                {% else %}
+                                •••• •••• •••• {{ user.last4 or '****' }}
+                                {% endif %}
+                            </span>
+                            {% if user.payment_exp_month and user.payment_exp_year %}
+                            <div class="billing-subtext">Expires {{ "%02d"|format(user.payment_exp_month) }}/{{ user.payment_exp_year % 100 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <button class="btn-link" onclick="openPaymentSection()">Update card</button>
+                </div>
+
+                <!-- Row 4: Billing Email -->
+                <div class="billing-row">
+                    <div class="billing-info">
+                        <span class="billing-label">Billing email</span>
+                        <span class="billing-value">{{ user.billing_email or user.email }}</span>
+                    </div>
+                    <button class="btn-link" onclick="openBillingEmailSection()">Edit</button>
+                </div>
+
+                <!-- Row 5: Billing Address -->
+                <div class="billing-row">
+                    <div class="billing-info">
+                        <span class="billing-label">Billing address</span>
+                        <div>
+                            {% if user.billing_address %}
+                            <span class="billing-value">{{ user.billing_address }}</span>
+                            <div class="billing-subtext">{{ user.billing_city }}, {{ user.billing_state }} {{ user.billing_zip }}</div>
+                            {% else %}
+                            <span class="billing-value" style="color: #999;">No address on file</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <button class="btn-link" onclick="openAddressSection()">Edit</button>
+                </div>
+                {% endif %}
+
+                <!-- Row 6: Actions -->
+                <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid #f0f0f0; display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button class="btn btn-primary" onclick="openPlanSection()">Change Plan</button>
+                    {% if user.subscription_plan and user.subscription_plan != 'free' and user.subscription_status != 'cancelled' %}
+                    <button class="btn btn-secondary" onclick="openCancelSection()">Cancel Subscription</button>
+                    {% endif %}
+                    {% if user.subscription_plan and user.subscription_plan != 'free' %}
+                    <button class="btn-link" onclick="window.location.href='/invoices'">View invoices</button>
+                    {% endif %}
+                </div>
+
+                <!-- Plan Change (Hidden by default) -->
+                <div id="planChangeSection" style="display: none; margin-top: 20px; padding-top: 20px; border-top: 1px solid #f0f0f0;">
+                    <h4 style="margin-bottom: 15px; font-size: 1.1em; color: #333;">Change Your Plan</h4>
+                    <div id="planChangeForm">
+                        <div class="plan-option" data-plan="basic" onclick="selectPlan('basic')">
+                            <div class="plan-option-header">
+                                <span class="plan-option-name">Basic</span>
+                                <span class="plan-option-price">$9.99/mo</span>
+                            </div>
+                            <ul class="plan-option-features">
+                                <li>20 searches per day</li>
+                                <li>Unlimited items</li>
+                                <li>AI-scored deals</li>
+                                <li>Estimated resale value</li>
+                            </ul>
+                        </div>
+                        <div class="plan-option" data-plan="pro" onclick="selectPlan('pro')">
+                            <div class="plan-option-header">
+                                <span class="plan-option-name">Pro</span>
+                                <span class="plan-option-price">$24.99/mo</span>
+                            </div>
+                            <ul class="plan-option-features">
+                                <li>Unlimited searches</li>
+                                <li>Unlimited items</li>
+                                <li>AI negotiation scripts</li>
+                                <li>Auto-scanning</li>
+                            </ul>
+                        </div>
+                        <div class="plan-option" data-plan="power" onclick="selectPlan('power')">
+                            <div class="plan-option-header">
+                                <span class="plan-option-name">Power</span>
+                                <span class="plan-option-price">$49.99/mo</span>
+                            </div>
+                            <ul class="plan-option-features">
+                                <li>Unlimited searches</li>
+                                <li>Real-time auto-scanning</li>
+                                <li>SMS notifications</li>
+                                <li>Custom profit rules</li>
+                            </ul>
+                        </div>
+                        <input type="hidden" id="selectedPlan" value="">
+                        <div style="display: flex; gap: 10px; margin-top: 15px;">
+                            <button type="button" class="btn btn-secondary" onclick="closePlanSection()">Cancel</button>
+                            <button type="button" class="btn btn-primary" onclick="confirmPlanChange()">Confirm Change</button>
+                        </div>
+                        <div id="planChangeMessage" style="margin-top: 15px; display: none; padding: 12px; border-radius: 8px;"></div>
+                    </div>
+                </div>
+
+                <!-- Update Payment Method (Hidden by default) -->
+                <div id="updatePaymentSection" style="display: none; margin-top: 20px; padding-top: 20px; border-top: 1px solid #f0f0f0;">
+                    <h4 style="margin-bottom: 15px; font-size: 1.1em; color: #333;">Update Payment Method</h4>
+                    <form id="paymentForm" method="POST" action="/settings/update-payment">
+                        <div class="form-group">
+                            <label>Card Number</label>
+                            <input type="text" id="cardNumber" placeholder="4242 4242 4242 4242" maxlength="19" required>
+                        </div>
+                        <div class="form-group-inline">
+                            <div class="form-group">
+                                <label>Expiry Date</label>
+                                <input type="text" id="cardExpiry" placeholder="MM/YY" maxlength="5" required>
+                            </div>
+                            <div class="form-group">
+                                <label>CVC</label>
+                                <input type="text" id="cardCvc" placeholder="123" maxlength="4" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>ZIP Code</label>
+                            <input type="text" id="cardZip" placeholder="12345" maxlength="10" required>
+                        </div>
+                        <div style="display: flex; gap: 10px; margin-top: 15px;">
+                            <button type="button" class="btn btn-secondary" onclick="closePaymentSection()">Cancel</button>
+                            <button type="submit" class="btn btn-primary">Save Card</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Update Billing Email (Hidden by default) -->
+                <div id="updateBillingEmailSection" style="display: none; margin-top: 20px; padding-top: 20px; border-top: 1px solid #f0f0f0;">
+                    <h4 style="margin-bottom: 15px; font-size: 1.1em; color: #333;">Update Billing Email</h4>
+                    <form id="billingEmailForm" method="POST" action="/settings/billing-email">
+                        <div class="form-group">
+                            <label>Billing Email</label>
+                            <input type="email" name="billing_email" value="{{ user.billing_email or user.email }}" required>
+                            <p style="color: #666; font-size: 0.9em; margin-top: 8px;">Receipts and invoices will be sent to this email</p>
+                        </div>
+                        <div style="display: flex; gap: 10px; margin-top: 15px;">
+                            <button type="button" class="btn btn-secondary" onclick="closeBillingEmailSection()">Cancel</button>
+                            <button type="submit" class="btn btn-primary">Save</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Update Billing Address (Hidden by default) -->
+                <div id="updateAddressSection" style="display: none; margin-top: 20px; padding-top: 20px; border-top: 1px solid #f0f0f0;">
+                    <h4 style="margin-bottom: 15px; font-size: 1.1em; color: #333;">Update Billing Address</h4>
+                    <form id="updateAddressForm" method="POST" action="/settings/billing-address">
+                        <div class="form-group">
+                            <label>Street Address</label>
+                            <input type="text" name="billing_address" value="{{ user.billing_address or '' }}" placeholder="123 Main Street" required>
+                        </div>
+                        <div class="form-group-inline">
+                            <div class="form-group">
+                                <label>City</label>
+                                <input type="text" name="billing_city" value="{{ user.billing_city or '' }}" placeholder="Charlotte" required>
+                            </div>
+                            <div class="form-group" style="max-width: 150px;">
+                                <label>State</label>
+                                <select name="billing_state" required>
+                                    <option value="">Select</option>
+                                    <option value="AL" {% if user.billing_state == 'AL' %}selected{% endif %}>AL</option>
+                                    <option value="AK" {% if user.billing_state == 'AK' %}selected{% endif %}>AK</option>
+                                    <option value="AZ" {% if user.billing_state == 'AZ' %}selected{% endif %}>AZ</option>
+                                    <option value="AR" {% if user.billing_state == 'AR' %}selected{% endif %}>AR</option>
+                                    <option value="CA" {% if user.billing_state == 'CA' %}selected{% endif %}>CA</option>
+                                    <option value="CO" {% if user.billing_state == 'CO' %}selected{% endif %}>CO</option>
+                                    <option value="CT" {% if user.billing_state == 'CT' %}selected{% endif %}>CT</option>
+                                    <option value="DE" {% if user.billing_state == 'DE' %}selected{% endif %}>DE</option>
+                                    <option value="FL" {% if user.billing_state == 'FL' %}selected{% endif %}>FL</option>
+                                    <option value="GA" {% if user.billing_state == 'GA' %}selected{% endif %}>GA</option>
+                                    <option value="HI" {% if user.billing_state == 'HI' %}selected{% endif %}>HI</option>
+                                    <option value="ID" {% if user.billing_state == 'ID' %}selected{% endif %}>ID</option>
+                                    <option value="IL" {% if user.billing_state == 'IL' %}selected{% endif %}>IL</option>
+                                    <option value="IN" {% if user.billing_state == 'IN' %}selected{% endif %}>IN</option>
+                                    <option value="IA" {% if user.billing_state == 'IA' %}selected{% endif %}>IA</option>
+                                    <option value="KS" {% if user.billing_state == 'KS' %}selected{% endif %}>KS</option>
+                                    <option value="KY" {% if user.billing_state == 'KY' %}selected{% endif %}>KY</option>
+                                    <option value="LA" {% if user.billing_state == 'LA' %}selected{% endif %}>LA</option>
+                                    <option value="ME" {% if user.billing_state == 'ME' %}selected{% endif %}>ME</option>
+                                    <option value="MD" {% if user.billing_state == 'MD' %}selected{% endif %}>MD</option>
+                                    <option value="MA" {% if user.billing_state == 'MA' %}selected{% endif %}>MA</option>
+                                    <option value="MI" {% if user.billing_state == 'MI' %}selected{% endif %}>MI</option>
+                                    <option value="MN" {% if user.billing_state == 'MN' %}selected{% endif %}>MN</option>
+                                    <option value="MS" {% if user.billing_state == 'MS' %}selected{% endif %}>MS</option>
+                                    <option value="MO" {% if user.billing_state == 'MO' %}selected{% endif %}>MO</option>
+                                    <option value="MT" {% if user.billing_state == 'MT' %}selected{% endif %}>MT</option>
+                                    <option value="NE" {% if user.billing_state == 'NE' %}selected{% endif %}>NE</option>
+                                    <option value="NV" {% if user.billing_state == 'NV' %}selected{% endif %}>NV</option>
+                                    <option value="NH" {% if user.billing_state == 'NH' %}selected{% endif %}>NH</option>
+                                    <option value="NJ" {% if user.billing_state == 'NJ' %}selected{% endif %}>NJ</option>
+                                    <option value="NM" {% if user.billing_state == 'NM' %}selected{% endif %}>NM</option>
+                                    <option value="NY" {% if user.billing_state == 'NY' %}selected{% endif %}>NY</option>
+                                    <option value="NC" {% if user.billing_state == 'NC' %}selected{% endif %}>NC</option>
+                                    <option value="ND" {% if user.billing_state == 'ND' %}selected{% endif %}>ND</option>
+                                    <option value="OH" {% if user.billing_state == 'OH' %}selected{% endif %}>OH</option>
+                                    <option value="OK" {% if user.billing_state == 'OK' %}selected{% endif %}>OK</option>
+                                    <option value="OR" {% if user.billing_state == 'OR' %}selected{% endif %}>OR</option>
+                                    <option value="PA" {% if user.billing_state == 'PA' %}selected{% endif %}>PA</option>
+                                    <option value="RI" {% if user.billing_state == 'RI' %}selected{% endif %}>RI</option>
+                                    <option value="SC" {% if user.billing_state == 'SC' %}selected{% endif %}>SC</option>
+                                    <option value="SD" {% if user.billing_state == 'SD' %}selected{% endif %}>SD</option>
+                                    <option value="TN" {% if user.billing_state == 'TN' %}selected{% endif %}>TN</option>
+                                    <option value="TX" {% if user.billing_state == 'TX' %}selected{% endif %}>TX</option>
+                                    <option value="UT" {% if user.billing_state == 'UT' %}selected{% endif %}>UT</option>
+                                    <option value="VT" {% if user.billing_state == 'VT' %}selected{% endif %}>VT</option>
+                                    <option value="VA" {% if user.billing_state == 'VA' %}selected{% endif %}>VA</option>
+                                    <option value="WA" {% if user.billing_state == 'WA' %}selected{% endif %}>WA</option>
+                                    <option value="WV" {% if user.billing_state == 'WV' %}selected{% endif %}>WV</option>
+                                    <option value="WI" {% if user.billing_state == 'WI' %}selected{% endif %}>WI</option>
+                                    <option value="WY" {% if user.billing_state == 'WY' %}selected{% endif %}>WY</option>
+                                </select>
+                            </div>
+                            <div class="form-group" style="max-width: 150px;">
+                                <label>ZIP Code</label>
+                                <input type="text" name="billing_zip" value="{{ user.billing_zip or '' }}" placeholder="28203" maxlength="5" required>
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 10px; margin-top: 15px;">
+                            <button type="button" class="btn btn-secondary" onclick="closeAddressSection()">Cancel</button>
+                            <button type="submit" class="btn btn-primary">Save</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Cancel Subscription (Hidden by default) -->
+                <div id="cancelSubscriptionSection" style="display: none; margin-top: 20px; padding-top: 20px; border-top: 1px solid #f0f0f0;">
+                    <h4 style="margin-bottom: 15px; font-size: 1.1em; color: #dc3545;">⚠️ Cancel Subscription</h4>
+                    <p style="margin: 15px 0; color: #666; line-height: 1.6;">
+                        Are you sure you want to cancel your subscription? You'll continue to have access until 
+                        <strong>{{ user.renewal_date.strftime('%B %d, %Y') if user.renewal_date else 'the end of your billing period' }}</strong>.
+                    </p>
+                    <p style="margin: 15px 0; color: #666; font-size: 0.95em;">After cancellation, you'll lose access to:</p>
+                    <ul style="color: #666; margin: 10px 0 20px 20px;">
+                        <li>Advanced search capabilities</li>
+                        <li>Profit analysis reports</li>
+                        <li>Priority support</li>
+                    </ul>
+                    <form method="POST" action="/settings/cancel-subscription">
+                        <div style="display: flex; gap: 10px; margin-top: 15px;">
+                            <button type="button" class="btn btn-secondary" onclick="closeCancelSection()">Keep Subscription</button>
+                            <button type="submit" class="btn btn-danger">Yes, Cancel</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search & Filters Tab -->
+        <div id="search" class="tab-content">
+            <div class="settings-section">
+                <div class="section-title">📍 Default Search</div>
+                <form id="searchForm" method="POST" action="/settings/defaults">
+                    <div class="form-group-inline">
+                        <div class="form-group">
+                            <label>Default Location (City, State)</label>
+                            <input type="text" id="defaultLocation" name="default_location" value="{{ user.default_location or '' }}" placeholder="Charlotte, NC" required>
+                            <div class="form-error" id="locationError">Location is required</div>
+                        </div>
+                        <div class="form-group">
+                            <label>Default Radius</label>
+                            <select name="default_radius" required>
+                                <option value="10" {% if user.default_radius == 10 %}selected{% endif %}>10 miles</option>
+                                <option value="25" {% if user.default_radius == 25 %}selected{% endif %}>25 miles</option>
+                                <option value="50" {% if user.default_radius == 50 %}selected{% endif %}>50 miles</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Save Search Defaults</button>
+                </form>
+            </div>
+
+            <div class="settings-section">
+                <div class="section-title">🎯 Deal Filters</div>
+                <form id="filtersForm" method="POST" action="/settings/filters">
+                    <div class="form-group-inline">
+                        <div class="form-group">
+                            <label>Minimum Profit ($)</label>
+                            <input type="number" id="minProfit" name="min_profit" value="{{ user.min_profit or '0' }}" min="0" step="5" required>
+                            <div class="form-error" id="profitError">Profit must be 0 or greater</div>
+                        </div>
+                        <div class="form-group">
+                            <label>Minimum ROI (%)</label>
+                            <input type="number" id="minRoi" name="min_roi" value="{{ user.min_roi or '0' }}" min="0" step="5" required>
+                            <div class="form-error" id="roiError">ROI must be 0 or greater</div>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Save Deal Filters</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Notifications Tab -->
+        <div id="notifications" class="tab-content">
+            <div class="settings-section">
+                <div class="section-title">🔔 Notifications</div>
+                <form id="notificationsForm" method="POST" action="/settings/notifications">
+                    <div class="toggle-switch">
+                        <label>Email Alerts</label>
+                        <label class="switch">
+                            <input type="checkbox" name="email_alerts" {% if user.email_alerts %}checked{% endif %}>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="toggle-switch">
+                        <label>SMS Alerts</label>
+                        <label class="switch">
+                            <input type="checkbox" name="sms_alerts" {% if user.sms_alerts %}checked{% endif %}>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <p style="color: #666; font-size: 0.9em; margin-top: 10px;">Get notified when new high-profit deals match your filters</p>
+                    <button type="submit" class="btn btn-primary" style="margin-top: 15px;">Save Preferences</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Data & Privacy Tab -->
+        <div id="data" class="tab-content">
+            <div class="settings-section">
+                <div class="section-title">🗂️ Data & Privacy</div>
+                <div class="form-group">
+                    <label>Search History</label>
+                    <p style="color: #666; margin-bottom: 10px; font-size: 0.95em;">Clear all your saved searches and reports</p>
+                    <form method="POST" action="/settings/clear-history" style="display: inline;">
+                        <button type="submit" class="btn btn-secondary" onclick="return confirm('Are you sure you want to clear all search history? This cannot be undone.')">Clear History</button>
+                    </form>
+                </div>
+
+                <div class="danger-zone">
+                    <h4>⚠️ Danger Zone</h4>
+                    <p>Once you delete your account, there is no going back. This will permanently delete all your data.</p>
+                    <form method="POST" action="/settings/delete-account">
+                        <button type="submit" class="btn btn-danger" onclick="return confirm('Are you ABSOLUTELY sure? This will permanently delete your account and all data. Type DELETE to confirm.') && prompt('Type DELETE to confirm') === 'DELETE'">Delete Account</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+   
+    <script>
+        // Modal functions
+        function openPlanModal() {
+            document.getElementById('planModal').classList.add('show');
+        }
+
+        function openPaymentModal() {
+            document.getElementById('paymentModal').classList.add('show');
+        }
+
+        function openBillingEmailModal() {
+            document.getElementById('billingEmailModal').classList.add('show');
+        }
+
+        function openCancelModal() {
+            document.getElementById('cancelModal').classList.add('show');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('show');
+        }
+
+        // Close modal on outside click
+        window.addEventListener('click', (e) => {
+            if (e.target.classList.contains('modal')) {
+                e.target.classList.remove('show');
+            }
+        });
+
+        // Plan selection
+        function selectPlan(planName) {
+            document.querySelectorAll('.plan-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            event.currentTarget.classList.add('selected');
+            document.getElementById('selectedPlan').value = planName;
+        }
+
+        // Card number formatting
+        document.addEventListener('DOMContentLoaded', () => {
+            const cardNumber = document.getElementById('cardNumber');
+            if (cardNumber) {
+                cardNumber.addEventListener('input', (e) => {
+                    let value = e.target.value.replace(/\s/g, '');
+                    let formattedValue = value.match(/.{1,4}/g)?.join(' ') || value;
+                    e.target.value = formattedValue;
+                });
+            }
+
+            const cardExpiry = document.getElementById('cardExpiry');
+            if (cardExpiry) {
+                cardExpiry.addEventListener('input', (e) => {
+                    let value = e.target.value.replace(/\D/g, '');
+                    if (value.length >= 2) {
+                        value = value.slice(0, 2) + '/' + value.slice(2, 4);
+                    }
+                    e.target.value = value;
+                });
+            }
+
+            const cardCvc = document.getElementById('cardCvc');
+            if (cardCvc) {
+                cardCvc.addEventListener('input', (e) => {
+                    e.target.value = e.target.value.replace(/\D/g, '');
+                });
+            }
+        });
+
+        // Inline section functions
+        function openPlanSection() {
+            document.getElementById('planChangeSection').style.display = 'block';
+            document.getElementById('updatePaymentSection').style.display = 'none';
+            document.getElementById('updateBillingEmailSection').style.display = 'none';
+            document.getElementById('updateAddressSection').style.display = 'none';
+            document.getElementById('cancelSubscriptionSection').style.display = 'none';
+            setTimeout(() => {
+                document.getElementById('planChangeSection').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 100);
+        }
+
+        function closePlanSection() {
+            document.getElementById('planChangeSection').style.display = 'none';
+        }
+
+        function selectPlan(planName) {
+            document.querySelectorAll('.plan-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            event.currentTarget.classList.add('selected');
+            document.getElementById('selectedPlan').value = planName;
+        }
+
+        async function confirmPlanChange() {
+            const selectedPlan = document.getElementById('selectedPlan').value;
+            
+            if (!selectedPlan) {
+                alert('Please select a plan');
+                return;
+            }
+
+            const currentPlan = '{{ user.subscription_plan }}';
+            
+            if (selectedPlan === currentPlan) {
+                alert('You are already on this plan');
+                return;
+            }
+
+            const messageDiv = document.getElementById('planChangeMessage');
+            messageDiv.style.display = 'block';
+            messageDiv.style.background = '#e3f2fd';
+            messageDiv.style.color = '#1976d2';
+            messageDiv.textContent = '⏳ Redirecting to secure checkout...';
+
+            try {
+                const stripe = Stripe('{{ stripe_publishable_key }}');
+                
+                const response = await fetch('/create-checkout-session', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ plan: selectedPlan })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    const { error } = await stripe.redirectToCheckout({
+                        sessionId: data.sessionId
+                    });
+
+                    if (error) {
+                        messageDiv.style.background = '#ffebee';
+                        messageDiv.style.color = '#c62828';
+                        messageDiv.textContent = '❌ Error: ' + error.message;
+                    }
+                } else {
+                    messageDiv.style.background = '#ffebee';
+                    messageDiv.style.color = '#c62828';
+                    messageDiv.textContent = '❌ Error: ' + data.error;
+                }
+            } catch (error) {
+                messageDiv.style.background = '#ffebee';
+                messageDiv.style.color = '#c62828';
+                messageDiv.textContent = '❌ Network error. Please try again.';
+            }
+        }
+
+        function openPaymentSection() {
+            document.getElementById('updatePaymentSection').style.display = 'block';
+            document.getElementById('planChangeSection').style.display = 'none';
+            document.getElementById('updateBillingEmailSection').style.display = 'none';
+            document.getElementById('updateAddressSection').style.display = 'none';
+            document.getElementById('cancelSubscriptionSection').style.display = 'none';
+            setTimeout(() => {
+                document.getElementById('updatePaymentSection').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                const firstInput = document.querySelector('#updatePaymentSection input');
+                if (firstInput) firstInput.focus();
+            }, 100);
+        }
+
+        function closePaymentSection() {
+            document.getElementById('updatePaymentSection').style.display = 'none';
+        }
+
+        function openBillingEmailSection() {
+            document.getElementById('updateBillingEmailSection').style.display = 'block';
+            document.getElementById('planChangeSection').style.display = 'none';
+            document.getElementById('updatePaymentSection').style.display = 'none';
+            document.getElementById('updateAddressSection').style.display = 'none';
+            document.getElementById('cancelSubscriptionSection').style.display = 'none';
+            setTimeout(() => {
+                document.getElementById('updateBillingEmailSection').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                const emailInput = document.querySelector('#updateBillingEmailSection input[type="email"]');
+                if (emailInput) emailInput.focus();
+            }, 100);
+        }
+
+        function closeBillingEmailSection() {
+            document.getElementById('updateBillingEmailSection').style.display = 'none';
+        }
+
+        function openAddressSection() {
+            document.getElementById('updateAddressSection').style.display = 'block';
+            document.getElementById('planChangeSection').style.display = 'none';
+            document.getElementById('updatePaymentSection').style.display = 'none';
+            document.getElementById('updateBillingEmailSection').style.display = 'none';
+            document.getElementById('cancelSubscriptionSection').style.display = 'none';
+            setTimeout(() => {
+                document.getElementById('updateAddressSection').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                const firstInput = document.querySelector('#updateAddressSection input');
+                if (firstInput) firstInput.focus();
+            }, 100);
+        }
+
+        function closeAddressSection() {
+            document.getElementById('updateAddressSection').style.display = 'none';
+        }
+
+        function openCancelSection() {
+            document.getElementById('cancelSubscriptionSection').style.display = 'block';
+            document.getElementById('planChangeSection').style.display = 'none';
+            document.getElementById('updatePaymentSection').style.display = 'none';
+            document.getElementById('updateBillingEmailSection').style.display = 'none';
+            document.getElementById('updateAddressSection').style.display = 'none';
+            setTimeout(() => {
+                document.getElementById('cancelSubscriptionSection').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 100);
+        }
+
+        function closeCancelSection() {
+            document.getElementById('cancelSubscriptionSection').style.display = 'none';
+        }
+
+        // Tab switching
+        function switchTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // Deactivate all tabs
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected tab content
+            document.getElementById(tabName).classList.add('active');
+            
+            // Activate selected tab
+            event.target.classList.add('active');
+        }
+
+        // Message display functions
+        function showSuccess(message = 'Settings saved successfully!') {
+            const successMsg = document.getElementById('successMessage');
+            successMsg.textContent = '✓ ' + message;
+            successMsg.classList.add('show');
+            hideError();
+            setTimeout(() => {
+                successMsg.classList.remove('show');
+            }, 3000);
+        }
+
+        function showError(message = 'An error occurred. Please try again.') {
+            const errorMsg = document.getElementById('errorMessage');
+            document.getElementById('errorText').textContent = message;
+            errorMsg.classList.add('show');
+            document.getElementById('successMessage').classList.remove('show');
+            setTimeout(() => {
+                errorMsg.classList.remove('show');
+            }, 5000);
+        }
+
+        function hideError() {
+            document.getElementById('errorMessage').classList.remove('show');
+        }
+
+        // Form validation
+        function validateAccountForm(e) {
+            let isValid = true;
+            const firstName = document.getElementById('firstName');
+            const lastName = document.getElementById('lastName');
+            const password = document.getElementById('newPassword');
+
+            // Clear previous errors
+            document.querySelectorAll('#accountForm .form-error').forEach(el => el.classList.remove('show'));
+            document.querySelectorAll('#accountForm input').forEach(el => el.classList.remove('error'));
+
+            // Only validate password if provided
+            if (password.value && password.value.length < 8) {
+                document.getElementById('passwordError').classList.add('show');
+                password.classList.add('error');
+                isValid = false;
+            }
+
+            if (!isValid) {
+                e.preventDefault();
+                showError('Please fix the errors below');
+            }
+            return isValid;
+        }
+
+        function validateSearchForm(e) {
+            let isValid = true;
+            const location = document.getElementById('defaultLocation');
+
+            document.querySelectorAll('#searchForm .form-error').forEach(el => el.classList.remove('show'));
+            document.querySelectorAll('#searchForm input').forEach(el => el.classList.remove('error'));
+
+            if (!location.value.trim()) {
+                document.getElementById('locationError').classList.add('show');
+                location.classList.add('error');
+                isValid = false;
+            }
+
+            if (!isValid) {
+                e.preventDefault();
+                showError('Please enter a default location');
+            }
+            return isValid;
+        }
+
+        function validateFiltersForm(e) {
+            let isValid = true;
+            const profit = document.getElementById('minProfit');
+            const roi = document.getElementById('minRoi');
+
+            document.querySelectorAll('#filtersForm .form-error').forEach(el => el.classList.remove('show'));
+            document.querySelectorAll('#filtersForm input').forEach(el => el.classList.remove('error'));
+
+            if (profit.value < 0) {
+                document.getElementById('profitError').classList.add('show');
+                profit.classList.add('error');
+                isValid = false;
+            }
+
+            if (roi.value < 0) {
+                document.getElementById('roiError').classList.add('show');
+                roi.classList.add('error');
+                isValid = false;
+            }
+
+            if (!isValid) {
+                e.preventDefault();
+                showError('Please fix the filter values');
+            }
+            return isValid;
+        }
+
+        // Attach form validators
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('accountForm').addEventListener('submit', validateAccountForm);
+            document.getElementById('searchForm').addEventListener('submit', validateSearchForm);
+            document.getElementById('filtersForm').addEventListener('submit', validateFiltersForm);
+            
+            // Clear errors on input
+            document.querySelectorAll('input, select').forEach(input => {
+                input.addEventListener('input', function() {
+                    this.classList.remove('error');
+                    const errorId = this.id + 'Error';
+                    const errorEl = document.getElementById(errorId);
+                    if (errorEl) errorEl.classList.remove('show');
+                });
+            });
+        });
+
+        // Show success/error message if redirected with parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('success')) {
+            showSuccess(urlParams.get('message') || 'Settings saved successfully!');
+            // Clean URL
+            window.history.replaceState({}, document.title, window.location.pathname);
+        }
+        if (urlParams.get('error')) {
+            showError(urlParams.get('message') || 'An error occurred. Please try again.');
+            // Clean URL
+            window.history.replaceState({}, document.title, window.location.pathname);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - Marketplace Analyzer Pro</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .form-container {
+            background: white;
+            padding: 50px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 450px;
+        }
+        h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2em;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+        input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+        }
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        input.error {
+            border-color: #dc3545;
+        }
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #dc3545;
+            display: none;
+        }
+        .error-message.show {
+            display: block;
+        }
+        .field-error {
+            color: #dc3545;
+            font-size: 0.85em;
+            margin-top: 5px;
+            display: none;
+        }
+        .field-error.show {
+            display: block;
+        }
+        .btn {
+            width: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        .btn:hover {
+            opacity: 0.9;
+        }
+        .link {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+        }
+        .link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        .link a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <h2>🔍 Sign Up</h2>
+        
+        <div class="error-message {% if get_flashed_messages() %}show{% endif %}" id="errorMessage">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        {{ message }}<br>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+        </div>
+        
+        <form method="POST" action="/signup" id="signupForm">
+            <div class="form-group">
+                <label>First Name:</label>
+                <input type="text" name="first_name" id="firstName" required placeholder="John" minlength="2" value="{{ first_name or '' }}">
+                <div class="field-error" id="firstNameError">First name is required (min 2 characters)</div>
+            </div>
+            <div class="form-group">
+                <label>Last Name:</label>
+                <input type="text" name="last_name" id="lastName" required placeholder="Doe" minlength="2" value="{{ last_name or '' }}">
+                <div class="field-error" id="lastNameError">Last name is required (min 2 characters)</div>
+            </div>
+            <div class="form-group">
+                <label>Email:</label>
+                <input type="email" name="email" id="email" required placeholder="you@example.com" value="{{ email or '' }}">
+                <div class="field-error" id="emailError">Please enter a valid email address</div>
+            </div>
+            <div class="form-group">
+                <label>Password:</label>
+                <input type="password" name="password" id="password" required placeholder="Create a password" minlength="8">
+                <div class="field-error" id="passwordError">Password must be at least 8 characters</div>
+            </div>
+            <div class="form-group">
+                <label>Confirm Password:</label>
+                <input type="password" name="confirm_password" id="confirmPassword" required placeholder="Confirm your password">
+                <div class="field-error" id="confirmPasswordError">Passwords do not match</div>
+            </div>
+            <button type="submit" class="btn">Create Account</button>
+        </form>
+        <div class="link">
+            Already have an account? <a href="/login">Sign In</a>
+        </div>
+        <div class="link">
+            <a href="/">← Back to Home</a>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('signupForm');
+        const firstName = document.getElementById('firstName');
+        const lastName = document.getElementById('lastName');
+        const email = document.getElementById('email');
+        const password = document.getElementById('password');
+        const confirmPassword = document.getElementById('confirmPassword');
+        const errorMessage = document.getElementById('errorMessage');
+
+        // Clear error on input
+        [firstName, lastName, email, password, confirmPassword].forEach(field => {
+            field.addEventListener('input', () => {
+                field.classList.remove('error');
+                document.getElementById(field.id + 'Error').classList.remove('show');
+                errorMessage.classList.remove('show');
+            });
+        });
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            // Reset errors
+            [firstName, lastName, email, password, confirmPassword].forEach(field => {
+                field.classList.remove('error');
+                document.getElementById(field.id + 'Error').classList.remove('show');
+            });
+            errorMessage.classList.remove('show');
+
+            let hasError = false;
+
+            // Validate first name
+            if (!firstName.value.trim() || firstName.value.length < 2) {
+                firstName.classList.add('error');
+                document.getElementById('firstNameError').classList.add('show');
+                hasError = true;
+            }
+
+            // Validate last name
+            if (!lastName.value.trim() || lastName.value.length < 2) {
+                lastName.classList.add('error');
+                document.getElementById('lastNameError').classList.add('show');
+                hasError = true;
+            }
+
+            // Validate email
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!email.value.trim() || !emailRegex.test(email.value)) {
+                email.classList.add('error');
+                document.getElementById('emailError').classList.add('show');
+                hasError = true;
+            }
+
+            // Validate password
+            if (!password.value || password.value.length < 8) {
+                password.classList.add('error');
+                document.getElementById('passwordError').classList.add('show');
+                hasError = true;
+            }
+
+            // Validate confirm password
+            if (!confirmPassword.value || confirmPassword.value !== password.value) {
+                confirmPassword.classList.add('error');
+                document.getElementById('confirmPasswordError').classList.add('show');
+                hasError = true;
+            }
+
+            if (hasError) {
+                errorMessage.textContent = 'Please fix the errors above before continuing.';
+                errorMessage.classList.add('show');
+                return;
+            }
+
+            // If all validation passes, submit the form
+            form.submit();
+        });
+    </script>
+</body>
+</html>
