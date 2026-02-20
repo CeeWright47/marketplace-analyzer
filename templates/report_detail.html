@@ -329,6 +329,13 @@
                     <div class="card-title">{{ item.title }}</div>
                     
                     <ul class="detail-list">
+                        {% if item.listing_location %}
+                        <li class="detail-item">
+                            <span class="detail-label">Location</span>
+                            <span class="detail-value">{{ item.listing_location }}</span>
+                        </li>
+                        {% endif %}
+
                         <li class="detail-item">
                             <span class="detail-label">Asking Price</span>
                             <span class="detail-value price">${{ item.price }}</span>
@@ -345,6 +352,13 @@
                         <li class="detail-item">
                             <span class="detail-label">Suggested Offer</span>
                             <span class="detail-value offer">${{ item.offer_price }}</span>
+                        </li>
+                        {% endif %}
+                        
+                        {% if item.estimated_resale_value %}
+                        <li class="detail-item">
+                            <span class="detail-label">Est. Resale Value</span>
+                            <span class="detail-value resale-value">${{ "%.2f"|format(item.estimated_resale_value) }}</span>
                         </li>
                         {% endif %}
                         

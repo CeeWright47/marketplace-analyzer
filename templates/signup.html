@@ -100,6 +100,36 @@
         .link a:hover {
             text-decoration: underline;
         }
+        .checkbox-group {
+            margin: 25px 0;
+            display: flex;
+            align-items: start;
+            gap: 10px;
+        }
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+            margin-top: 4px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .checkbox-group label {
+            margin: 0;
+            font-weight: normal;
+            color: #555;
+            line-height: 1.6;
+            cursor: pointer;
+        }
+        .checkbox-group label a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .checkbox-group label a:hover {
+            text-decoration: underline;
+        }
+        .checkbox-group.error input {
+            outline: 2px solid #dc3545;
+        }
     </style>
 </head>
 <body>
@@ -142,6 +172,13 @@
                 <input type="password" name="confirm_password" id="confirmPassword" required placeholder="Confirm your password">
                 <div class="field-error" id="confirmPasswordError">Passwords do not match</div>
             </div>
+            <div class="checkbox-group" id="termsGroup">
+                <input type="checkbox" name="terms_accepted" id="termsAccepted" required>
+                <label for="termsAccepted">
+                    Yes, I wish to proceed and by creating an account I agree to the <a href="/terms" target="_blank">Terms of Service</a> laid out by Marketplace Analyzer.
+                </label>
+            </div>
+            <div class="field-error" id="termsError">You must accept the Terms of Service to continue</div>
             <button type="submit" class="btn">Create Account</button>
         </form>
         <div class="link">
@@ -159,6 +196,8 @@
         const email = document.getElementById('email');
         const password = document.getElementById('password');
         const confirmPassword = document.getElementById('confirmPassword');
+        const termsAccepted = document.getElementById('termsAccepted');
+        const termsGroup = document.getElementById('termsGroup');
         const errorMessage = document.getElementById('errorMessage');
 
         // Clear error on input
@@ -170,6 +209,13 @@
             });
         });
 
+        // Clear terms error on change
+        termsAccepted.addEventListener('change', () => {
+            termsGroup.classList.remove('error');
+            document.getElementById('termsError').classList.remove('show');
+            errorMessage.classList.remove('show');
+        });
+
         form.addEventListener('submit', (e) => {
             e.preventDefault();
             
@@ -178,6 +224,8 @@
                 field.classList.remove('error');
                 document.getElementById(field.id + 'Error').classList.remove('show');
             });
+            termsGroup.classList.remove('error');
+            document.getElementById('termsError').classList.remove('show');
             errorMessage.classList.remove('show');
 
             let hasError = false;
@@ -215,6 +263,13 @@
             if (!confirmPassword.value || confirmPassword.value !== password.value) {
                 confirmPassword.classList.add('error');
                 document.getElementById('confirmPasswordError').classList.add('show');
+                hasError = true;
+            }
+
+            // Validate terms acceptance
+            if (!termsAccepted.checked) {
+                termsGroup.classList.add('error');
+                document.getElementById('termsError').classList.add('show');
                 hasError = true;
             }
 

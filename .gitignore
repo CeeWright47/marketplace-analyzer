@@ -36,6 +36,11 @@ instance/
 .env
 .env.local
 
+# Facebook session state (contains auth tokens!)
+fb_state.json
+fb_state_base64.txt
+fb_selenium_cookies.pkl
+
 # IDE
 .vscode/
 .idea/

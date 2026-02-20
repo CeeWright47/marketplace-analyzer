@@ -15,11 +15,17 @@ from datetime import datetime, timedelta
 import threading
 from dotenv import load_dotenv
 import stripe
+import smtplib
+from email.mime.multipart import MIMEMultipart
+from email.mime.text import MIMEText
+from email.mime.base import MIMEBase
+from email import encoders
 
 load_dotenv()
 
 # Add parent directory to path to import scraper
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from marketplace_scraper_playwright import MarketplaceScraper
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = secrets.token_hex(16)
@@ -123,8 +129,8 @@ def process_scrape_request(request_id, fb_email, fb_password, api_key):
         if not scraper.login_to_facebook(fb_email, fb_password, dummy_log):
             raise Exception("Facebook login failed")
         
-        # Scrape
-        listings = scraper.scrape_marketplace(scrape_req.marketplace_url, 10, dummy_log)
+        # Scrape (30 scrolls loads ~60-100 items)
+        listings = scraper.scrape_marketplace(scrape_req.marketplace_url, 30, dummy_log)
         
         if not listings:
             raise Exception("No listings found")

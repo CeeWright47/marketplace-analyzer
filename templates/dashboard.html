@@ -310,7 +310,7 @@
                         <div class="form-group">
                             <label>🏛️ City:</label>
                             <div class="autocomplete-container">
-                                <input type="text" id="city" placeholder="Start typing city name..." required autocomplete="off">
+                                <input type="text" id="city" placeholder="Start typing city name..." required autocomplete="off" value="{{ default_city }}">
                                 <div id="city-suggestions" class="autocomplete-suggestions"></div>
                             </div>
                         </div>
@@ -318,89 +318,76 @@
                             <label>🗺️ State:</label>
                             <select id="state" required>
                                 <option value="">Select State</option>
-                                <option value="AL">Alabama</option>
-                                <option value="AK">Alaska</option>
-                                <option value="AZ">Arizona</option>
-                                <option value="AR">Arkansas</option>
-                                <option value="CA">California</option>
-                                <option value="CO">Colorado</option>
-                                <option value="CT">Connecticut</option>
-                                <option value="DE">Delaware</option>
-                                <option value="FL">Florida</option>
-                                <option value="GA">Georgia</option>
-                                <option value="HI">Hawaii</option>
-                                <option value="ID">Idaho</option>
-                                <option value="IL">Illinois</option>
-                                <option value="IN">Indiana</option>
-                                <option value="IA">Iowa</option>
-                                <option value="KS">Kansas</option>
-                                <option value="KY">Kentucky</option>
-                                <option value="LA">Louisiana</option>
-                                <option value="ME">Maine</option>
-                                <option value="MD">Maryland</option>
-                                <option value="MA">Massachusetts</option>
-                                <option value="MI">Michigan</option>
-                                <option value="MN">Minnesota</option>
-                                <option value="MS">Mississippi</option>
-                                <option value="MO">Missouri</option>
-                                <option value="MT">Montana</option>
-                                <option value="NE">Nebraska</option>
-                                <option value="NV">Nevada</option>
-                                <option value="NH">New Hampshire</option>
-                                <option value="NJ">New Jersey</option>
-                                <option value="NM">New Mexico</option>
-                                <option value="NY">New York</option>
-                                <option value="NC">North Carolina</option>
-                                <option value="ND">North Dakota</option>
-                                <option value="OH">Ohio</option>
-                                <option value="OK">Oklahoma</option>
-                                <option value="OR">Oregon</option>
-                                <option value="PA">Pennsylvania</option>
-                                <option value="RI">Rhode Island</option>
-                                <option value="SC">South Carolina</option>
-                                <option value="SD">South Dakota</option>
-                                <option value="TN">Tennessee</option>
-                                <option value="TX">Texas</option>
-                                <option value="UT">Utah</option>
-                                <option value="VT">Vermont</option>
-                                <option value="VA">Virginia</option>
-                                <option value="WA">Washington</option>
-                                <option value="WV">West Virginia</option>
-                                <option value="WI">Wisconsin</option>
-                                <option value="WY">Wyoming</option>
+                                <option value="AL" {% if default_state == 'AL' %}selected{% endif %}>Alabama</option>
+                                <option value="AK" {% if default_state == 'AK' %}selected{% endif %}>Alaska</option>
+                                <option value="AZ" {% if default_state == 'AZ' %}selected{% endif %}>Arizona</option>
+                                <option value="AR" {% if default_state == 'AR' %}selected{% endif %}>Arkansas</option>
+                                <option value="CA" {% if default_state == 'CA' %}selected{% endif %}>California</option>
+                                <option value="CO" {% if default_state == 'CO' %}selected{% endif %}>Colorado</option>
+                                <option value="CT" {% if default_state == 'CT' %}selected{% endif %}>Connecticut</option>
+                                <option value="DE" {% if default_state == 'DE' %}selected{% endif %}>Delaware</option>
+                                <option value="FL" {% if default_state == 'FL' %}selected{% endif %}>Florida</option>
+                                <option value="GA" {% if default_state == 'GA' %}selected{% endif %}>Georgia</option>
+                                <option value="HI" {% if default_state == 'HI' %}selected{% endif %}>Hawaii</option>
+                                <option value="ID" {% if default_state == 'ID' %}selected{% endif %}>Idaho</option>
+                                <option value="IL" {% if default_state == 'IL' %}selected{% endif %}>Illinois</option>
+                                <option value="IN" {% if default_state == 'IN' %}selected{% endif %}>Indiana</option>
+                                <option value="IA" {% if default_state == 'IA' %}selected{% endif %}>Iowa</option>
+                                <option value="KS" {% if default_state == 'KS' %}selected{% endif %}>Kansas</option>
+                                <option value="KY" {% if default_state == 'KY' %}selected{% endif %}>Kentucky</option>
+                                <option value="LA" {% if default_state == 'LA' %}selected{% endif %}>Louisiana</option>
+                                <option value="ME" {% if default_state == 'ME' %}selected{% endif %}>Maine</option>
+                                <option value="MD" {% if default_state == 'MD' %}selected{% endif %}>Maryland</option>
+                                <option value="MA" {% if default_state == 'MA' %}selected{% endif %}>Massachusetts</option>
+                                <option value="MI" {% if default_state == 'MI' %}selected{% endif %}>Michigan</option>
+                                <option value="MN" {% if default_state == 'MN' %}selected{% endif %}>Minnesota</option>
+                                <option value="MS" {% if default_state == 'MS' %}selected{% endif %}>Mississippi</option>
+                                <option value="MO" {% if default_state == 'MO' %}selected{% endif %}>Missouri</option>
+                                <option value="MT" {% if default_state == 'MT' %}selected{% endif %}>Montana</option>
+                                <option value="NE" {% if default_state == 'NE' %}selected{% endif %}>Nebraska</option>
+                                <option value="NV" {% if default_state == 'NV' %}selected{% endif %}>Nevada</option>
+                                <option value="NH" {% if default_state == 'NH' %}selected{% endif %}>New Hampshire</option>
+                                <option value="NJ" {% if default_state == 'NJ' %}selected{% endif %}>New Jersey</option>
+                                <option value="NM" {% if default_state == 'NM' %}selected{% endif %}>New Mexico</option>
+                                <option value="NY" {% if default_state == 'NY' %}selected{% endif %}>New York</option>
+                                <option value="NC" {% if default_state == 'NC' %}selected{% endif %}>North Carolina</option>
+                                <option value="ND" {% if default_state == 'ND' %}selected{% endif %}>North Dakota</option>
+                                <option value="OH" {% if default_state == 'OH' %}selected{% endif %}>Ohio</option>
+                                <option value="OK" {% if default_state == 'OK' %}selected{% endif %}>Oklahoma</option>
+                                <option value="OR" {% if default_state == 'OR' %}selected{% endif %}>Oregon</option>
+                                <option value="PA" {% if default_state == 'PA' %}selected{% endif %}>Pennsylvania</option>
+                                <option value="RI" {% if default_state == 'RI' %}selected{% endif %}>Rhode Island</option>
+                                <option value="SC" {% if default_state == 'SC' %}selected{% endif %}>South Carolina</option>
+                                <option value="SD" {% if default_state == 'SD' %}selected{% endif %}>South Dakota</option>
+                                <option value="TN" {% if default_state == 'TN' %}selected{% endif %}>Tennessee</option>
+                                <option value="TX" {% if default_state == 'TX' %}selected{% endif %}>Texas</option>
+                                <option value="UT" {% if default_state == 'UT' %}selected{% endif %}>Utah</option>
+                                <option value="VT" {% if default_state == 'VT' %}selected{% endif %}>Vermont</option>
+                                <option value="VA" {% if default_state == 'VA' %}selected{% endif %}>Virginia</option>
+                                <option value="WA" {% if default_state == 'WA' %}selected{% endif %}>Washington</option>
+                                <option value="WV" {% if default_state == 'WV' %}selected{% endif %}>West Virginia</option>
+                                <option value="WI" {% if default_state == 'WI' %}selected{% endif %}>Wisconsin</option>
+                                <option value="WY" {% if default_state == 'WY' %}selected{% endif %}>Wyoming</option>
                             </select>
                         </div>
                         <div class="form-group">
                             <label>📍 Radius:</label>
                             <select id="radius">
-                                <option value="5">5 miles</option>
-                                <option value="10">10 miles</option>
-                                <option value="20" selected>20 miles</option>
-                                <option value="40">40 miles</option>
-                                <option value="60">60 miles</option>
-                                <option value="80">80 miles</option>
-                                <option value="100">100 miles</option>
+                                <option value="5" {% if default_radius == 5 %}selected{% endif %}>5 miles</option>
+                                <option value="10" {% if default_radius == 10 %}selected{% endif %}>10 miles</option>
+                                <option value="20" {% if default_radius == 20 %}selected{% endif %}>20 miles</option>
+                                <option value="25" {% if default_radius == 25 %}selected{% endif %}>25 miles</option>
+                                <option value="40" {% if default_radius == 40 %}selected{% endif %}>40 miles</option>
+                                <option value="60" {% if default_radius == 60 %}selected{% endif %}>60 miles</option>
+                                <option value="80" {% if default_radius == 80 %}selected{% endif %}>80 miles</option>
+                                <option value="100" {% if default_radius == 100 %}selected{% endif %}>100 miles</option>
                             </select>
                         </div>
                     </div>
                     <div class="form-group">
-                        <label>🔍 Keywords (Optional):</label>
-                        <input type="text" id="keywords" placeholder="e.g., iPhone, MacBook, Canon camera, etc.">
-                        <small style="color: #666; display: block; margin-top: 5px;">Leave blank to search all items, or enter specific products/brands</small>
-                    </div>
-                    <div class="form-group">
-                        <label>📦 Category:</label>
-                        <select id="category">
-                            <option value="">All Categories</option>
-                            <option value="electronics">Electronics</option>
-                            <option value="cameras">Cameras & Photography</option>
-                            <option value="vehicles">Vehicles</option>
-                            <option value="furniture">Furniture</option>
-                            <option value="clothing">Clothing & Accessories</option>
-                            <option value="sports">Sports & Outdoors</option>
-                            <option value="instruments">Musical Instruments</option>
-                            <option value="toys">Toys & Games</option>
-                        </select>
+                        <label>🔍 Search Keywords (Required):</label>
+                        <input type="text" id="keywords" placeholder="e.g., iPhone, MacBook, Canon camera, etc." required>
+                        <small style="color: #666; display: block; margin-top: 5px;">Enter specific products, brands, or items you want to search for</small>
                     </div>
                     <button type="submit" class="btn" id="submitBtn">🚀 Start Analysis</button>
                 </form>
@@ -417,7 +404,8 @@
                     <thead>
                         <tr>
                             <th>Date</th>
-                            <th>Category</th>
+                            <th>Location</th>
+                            <th>Search Terms</th>
                             <th>Items Found</th>
                             <th>BUY Deals</th>
                             <th>Status</th>
@@ -426,15 +414,36 @@
                     </thead>
                     <tbody>
                         {% for req in requests %}
-                        <tr>
+                        <tr data-request-id="{{ req.id }}" class="request-row">
                             <td>{{ req.created_at.strftime('%m/%d/%Y %I:%M %p') }}</td>
-                            <td>{{ req.category }}</td>
-                            <td>{{ req.items_found }}</td>
-                            <td>{{ req.buy_recommendations }}</td>
                             <td>
-                                <span class="status-badge status-{{ req.status }}">
+                                {% if req.marketplace_url %}
+                                <a href="{{ req.marketplace_url }}" target="_blank" style="color: #667eea; text-decoration: none;">
+                                    📍 {{ req.location or 'View Search' }}
+                                </a>
+                                {% else %}
+                                📍 {{ req.location or 'N/A' }}
+                                {% endif %}
+                            </td>
+                            <td>{{ req.keywords or 'All items' }}</td>
+                            <td><span class="items-count">{{ req.items_found or '-' }}</span></td>
+                            <td><span class="buy-count">{{ req.buy_recommendations or '-' }}</span></td>
+                            <td>
+                                <span class="status-badge status-{{ req.status }}" data-status="{{ req.status }}">
                                     {{ req.status.upper() }}
                                 </span>
+                                <div class="status-details" style="font-size: 0.85em; color: #666; margin-top: 5px;">
+                                    {% if req.status == 'pending' %}
+                                    <span class="time-estimate">⏳ Starting...</span>
+                                    {% elif req.status == 'processing' %}
+                                    <span class="time-estimate">🔄 Processing...</span>
+                                    <div style="width: 100%; background: #e0e0e0; height: 4px; border-radius: 2px; margin-top: 5px;">
+                                        <div class="mini-progress" style="height: 100%; background: linear-gradient(90deg, #667eea, #764ba2); width: 0%; transition: width 0.3s;"></div>
+                                    </div>
+                                    {% elif req.status == 'completed' %}
+                                    <span style="color: #28a745;">✓ {{ req.completed_at.strftime('%I:%M %p') if req.completed_at else '' }}</span>
+                                    {% endif %}
+                                </div>
                             </td>
                             <td>
                                 {% if req.status == 'completed' %}
@@ -443,7 +452,7 @@
                                 {% elif req.status == 'failed' %}
                                 <span style="color: red;">{{ req.error_message[:50] }}</span>
                                 {% else %}
-                                <span style="color: #666;">Processing...</span>
+                                <span style="color: #666;" class="processing-text">Processing...</span>
                                 {% endif %}
                             </td>
                         </tr>
@@ -481,6 +490,62 @@
 
     <script>
         let progressInterval;
+        let pollingInterval;
+        
+        function startPollingAnalysis(requestId) {
+            // Update UI to show pending status immediately
+            location.reload();
+            
+            // Poll for updates every 3 seconds
+            pollingInterval = setInterval(async () => {
+                try {
+                    const response = await fetch(`/api/analysis-status/${requestId}`);
+                    const data = await response.json();
+                    
+                    if (response.ok) {
+                        updateAnalysisUI(data);
+                        
+                        // Stop polling if completed or failed
+                        if (data.status === 'completed' || data.status === 'failed') {
+                            clearInterval(pollingInterval);
+                            hideLoader();
+                            
+                            if (data.status === 'completed') {
+                                // Reload to show the completed result
+                                setTimeout(() => location.reload(), 1000);
+                            }
+                        }
+                    }
+                } catch (error) {
+                    console.error('Polling error:', error);
+                }
+            }, 3000);
+        }
+        
+        function updateAnalysisUI(data) {
+            const loadingText = document.getElementById('loadingText');
+            const loadingSubtext = document.getElementById('loadingSubtext');
+            const progressFill = document.getElementById('progressFill');
+            
+            // Update loader with real-time info
+            if (data.status === 'pending') {
+                loadingText.textContent = '⏳ Analysis Queued';
+                loadingSubtext.textContent = `Preparing to scan ${data.location} for ${data.keywords || 'items'}...`;
+                progressFill.style.width = `${data.progress_percentage}%`;
+            } else if (data.status === 'processing') {
+                loadingText.textContent = '🔍 Analyzing Marketplace';
+                loadingSubtext.textContent = `${data.estimated_time} | ${data.items_found || 0} items found so far`;
+                progressFill.style.width = `${data.progress_percentage}%`;
+            } else if (data.status === 'completed') {
+                loadingText.textContent = '✅ Analysis Complete!';
+                loadingSubtext.textContent = `Found ${data.items_found} items, ${data.buy_recommendations} BUY recommendations`;
+                progressFill.style.width = '100%';
+            } else if (data.status === 'failed') {
+                loadingText.textContent = '❌ Analysis Failed';
+                loadingSubtext.textContent = data.error_message || 'An error occurred';
+                progressFill.style.width = '0%';
+            }
+        }
         
         function showLoader(message, subtext) {
             const overlay = document.getElementById('loadingOverlay');
@@ -529,7 +594,19 @@
             
             // Show selected tab
             document.getElementById(tabName).classList.add('active');
-            event.target.classList.add('active');
+            
+            // Activate the button
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                if ((tabName === 'new-query' && btn.textContent.includes('New Query')) ||
+                    (tabName === 'my-reports' && btn.textContent.includes('My Reports'))) {
+                    btn.classList.add('active');
+                }
+            });
+            
+            // Start polling if switching to My Reports
+            if (tabName === 'my-reports') {
+                setTimeout(() => startReportsPolling(), 100);
+            }
         }
 
         document.getElementById('scrapeForm')?.addEventListener('submit', async (e) => {
@@ -540,15 +617,21 @@
             const city = document.getElementById('city').value;
             const state = document.getElementById('state').value.toUpperCase();
             const radius = document.getElementById('radius').value;
-            const keywords = document.getElementById('keywords').value;
-            const category = document.getElementById('category').value;
+            const keywords = document.getElementById('keywords').value.trim();
             
             btn.disabled = true;
             btn.textContent = '⏳ Starting analysis...';
             msg.innerHTML = '';
             
+            if (!keywords) {
+                showMessage('Please enter search keywords', 'error');
+                btn.disabled = false;
+                btn.textContent = '🚀 Start Analysis';
+                return;
+            }
+            
             // Show loading overlay
-            const searchDesc = keywords || category || 'items';
+            const searchDesc = keywords;
             showLoader(
                 `🔍 Searching ${city}, ${state}...`,
                 `Looking for ${searchDesc} within ${radius} miles`
@@ -558,7 +641,7 @@
                 const response = await fetch('/api/submit-analysis', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ city, state, radius, keywords, category })
+                    body: JSON.stringify({ city, state, radius, keywords })
                 });
                 
                 // Check if redirected to login
@@ -570,26 +653,17 @@
                 const data = await response.json();
                 
                 if (response.ok) {
-                    // Update loader message
-                    document.getElementById('loadingText').textContent = '✓ Analysis Started!';
-                    document.getElementById('loadingSubtext').textContent = 'AI is analyzing deals...';
-                    document.getElementById('progressFill').style.width = '100%';
-                    
                     msg.innerHTML = `<div style="background: #d4edda; color: #155724; padding: 15px; border-radius: 8px; border-left: 4px solid #28a745;">
                         <strong>✓ Analysis Started!</strong><br>
-                        ${data.message}<br>
-                        <small>Switching to History tab in 3 seconds...</small>
+                        ${data.message}
                     </div>`;
                     document.getElementById('city').value = '';
                     document.getElementById('state').value = '';
                     document.getElementById('keywords').value = '';
                     
-                    // Hide loader and switch tabs
-                    setTimeout(() => {
-                        hideLoader();
-                        switchTab('my-reports');
-                        location.reload();
-                    }, 3000);
+                    // Switch to My Reports tab and start polling for updates
+                    switchTab('my-reports');
+                    startPollingAnalysis(data.request_id);
                 } else {
                     hideLoader();
                     msg.innerHTML = `<div style="background: #f8d7da; color: #721c24; padding: 15px; border-radius: 8px; border-left: 4px solid #dc3545;">
@@ -696,6 +770,103 @@
                 e.preventDefault();
                 cityInput.value = activeItem.textContent;
                 citySuggestions.classList.remove('active');
+            }
+        });
+        
+        // ===== REAL-TIME STATUS UPDATES FOR MY REPORTS =====
+        
+        // Poll for updates on pending/processing requests
+        function startReportsPolling() {
+            const pendingRows = document.querySelectorAll('.request-row');
+            const requestIds = [];
+            
+            pendingRows.forEach(row => {
+                const status = row.querySelector('[data-status]')?.dataset.status;
+                if (status === 'pending' || status === 'processing') {
+                    requestIds.push(row.dataset.requestId);
+                }
+            });
+            
+            if (requestIds.length === 0) return;
+            
+            // Poll every 3 seconds
+            const pollInterval = setInterval(async () => {
+                for (const requestId of requestIds) {
+                    try {
+                        const response = await fetch(`/api/analysis-status/${requestId}`);
+                        const data = await response.json();
+                        
+                        if (response.ok) {
+                            updateReportRow(requestId, data);
+                            
+                            // Stop polling this request if completed or failed
+                            if (data.status === 'completed' || data.status === 'failed') {
+                                const index = requestIds.indexOf(requestId);
+                                if (index > -1) {
+                                    requestIds.splice(index, 1);
+                                }
+                                
+                                // Reload page after 2 seconds to show final results
+                                if (data.status === 'completed') {
+                                    setTimeout(() => location.reload(), 2000);
+                                }
+                            }
+                        }
+                    } catch (error) {
+                        console.error(`Error polling request ${requestId}:`, error);
+                    }
+                }
+                
+                // Stop polling if no more pending requests
+                if (requestIds.length === 0) {
+                    clearInterval(pollInterval);
+                }
+            }, 3000);
+        }
+        
+        function updateReportRow(requestId, data) {
+            const row = document.querySelector(`tr[data-request-id="${requestId}"]`);
+            if (!row) return;
+            
+            // Update items count
+            const itemsCount = row.querySelector('.items-count');
+            if (itemsCount && data.items_found) {
+                itemsCount.textContent = data.items_found;
+            }
+            
+            // Update buy recommendations
+            const buyCount = row.querySelector('.buy-count');
+            if (buyCount && data.buy_recommendations) {
+                buyCount.textContent = data.buy_recommendations;
+            }
+            
+            // Update status badge
+            const statusBadge = row.querySelector('.status-badge');
+            if (statusBadge) {
+                statusBadge.className = `status-badge status-${data.status}`;
+                statusBadge.textContent = data.status.toUpperCase();
+                statusBadge.dataset.status = data.status;
+            }
+            
+            // Update time estimate and progress
+            const timeEstimate = row.querySelector('.time-estimate');
+            if (timeEstimate && data.estimated_time) {
+                const icon = data.status === 'pending' ? '⏳' : '🔄';
+                timeEstimate.textContent = `${icon} ${data.estimated_time}`;
+            }
+            
+            // Update mini progress bar
+            const miniProgress = row.querySelector('.mini-progress');
+            if (miniProgress && data.progress_percentage) {
+                miniProgress.style.width = `${data.progress_percentage}%`;
+            }
+        }
+        
+        // Start polling on page load if on My Reports tab
+        document.addEventListener('DOMContentLoaded', function() {
+            const activeTab = document.querySelector('.tab-content.active');
+            if (activeTab && activeTab.id === 'my-reports') {
+                startReportsPolling();
             }
         });
     </script>

@@ -7,6 +7,7 @@ from flask import Flask, render_template, request, jsonify, send_file, redirect,
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import LoginManager, UserMixin, login_user, logout_user, login_required, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
+from urllib.parse import quote_plus
 import stripe
 import secrets
 import os
@@ -23,7 +24,9 @@ load_dotenv()
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 app = Flask(__name__)
-app.config['SECRET_KEY'] = secrets.token_hex(16)
+# Use persistent SECRET_KEY from environment or fallback to a static dev key
+# IMPORTANT: Set a real SECRET_KEY environment variable in production!
+app.config['SECRET_KEY'] = os.getenv('SECRET_KEY', 'marketplace-analyzer-dev-key-12345')
 
 # Database Configuration
 # Option 1: SQLite (default, for local development)
@@ -49,6 +52,14 @@ if DATABASE_URL.startswith('postgresql://'):
     }
 
 db = SQLAlchemy(app)
+
+# Configure session to last 30 days
+app.config['PERMANENT_SESSION_LIFETIME'] = timedelta(days=30)
+app.config['SESSION_COOKIE_SECURE'] = False  # Set to True in production with HTTPS
+app.config['SESSION_COOKIE_HTTPONLY'] = True
+app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
+app.config['REMEMBER_COOKIE_DURATION'] = timedelta(days=30)
+
 login_manager = LoginManager()
 login_manager.init_app(app)
 login_manager.login_view = 'login'
@@ -95,8 +106,8 @@ STRIPE_PLANS = {
 }
 
 # Facebook & OpenAI credentials
-FB_EMAIL = os.getenv('FB_EMAIL')
-FB_PASSWORD = os.getenv('FB_PASSWORD')
+FB_EMAIL = os.getenv('FB_EMAIL', 'Fvatha@icloud.com')
+FB_PASSWORD = os.getenv('FB_PASSWORD', 'King1234')
 OPENAI_API_KEY = os.getenv('OPENAI_API_KEY')
 
 
@@ -116,6 +127,10 @@ class User(UserMixin, db.Model):
     stripe_subscription_id = db.Column(db.String(100))
     searches_today = db.Column(db.Integer, default=0)
     last_search_date = db.Column(db.Date)
+    terms_accepted = db.Column(db.Boolean, default=False, nullable=False)
+    terms_accepted_date = db.Column(db.DateTime)
+    default_location = db.Column(db.String(200))  # Default search location (City, State)
+    default_radius = db.Column(db.Integer, default=25)  # Default search radius in miles
     requests = db.relationship('AnalysisRequest', backref='user', lazy=True)
     
     def can_search(self):
@@ -174,37 +189,64 @@ def load_user(user_id):
 
 def process_analysis(request_id):
     """Background task to scrape and analyze"""
-    from marketplace_scraper_gui import MarketplaceScraper
+    from marketplace_scraper_selenium import MarketplaceScraper
+    
+    print(f"\n{'='*60}")
+    print(f"🚀 STARTING ANALYSIS - Request ID: {request_id}")
+    print(f"{'='*60}\n")
     
     with app.app_context():
         analysis_req = AnalysisRequest.query.get(request_id)
         user = User.query.get(analysis_req.user_id)
         
+        print(f"📊 User: {user.email}")
+        print(f"📦 Plan: {user.subscription_plan}")
+        
         try:
             analysis_req.status = 'processing'
             db.session.commit()
+            print(f"✅ Status updated to 'processing'\n")
             
             # Get user's plan limits
             plan = STRIPE_PLANS.get(user.subscription_plan, STRIPE_PLANS['free'])
             max_items = plan.get('max_results', 10)
+            print(f"🎯 Max items allowed: {max_items}")
             
             scraper = MarketplaceScraper()
             
-            def log(msg):
-                print(f"[Request {request_id}] {msg}")
+            # Create debug log file
+            debug_log_path = f'results/debug_request_{request_id}.log'
+            os.makedirs('results', exist_ok=True)
+            debug_file = open(debug_log_path, 'w', encoding='utf-8')
             
-            # Initialize and login
-            scraper.init_driver()
+            def log(msg):
+                timestamp = datetime.now().strftime('%H:%M:%S')
+                log_line = f"[{timestamp}] {msg}"
+                print(log_line, flush=True)
+                debug_file.write(log_line + '\n')
+                debug_file.flush()
+            
+            # Initialize browser and login to Facebook
+            print(f"\n🌐 Initializing browser and logging in to Facebook...")
+            
+            scraper.init_driver(headless=True)
+            
+            # Login to Facebook
             if not scraper.login_to_facebook(FB_EMAIL, FB_PASSWORD, log):
-                raise Exception("Facebook login failed")
+                raise Exception("Failed to login to Facebook. Please check credentials.")
+            
+            print(f"✅ Logged in to Facebook successfully\n")
             
             # Debug: Log the URL being scraped
             log(f"Marketplace URL: {analysis_req.marketplace_url}")
             log(f"Location: {analysis_req.location}")
             log(f"Category: {analysis_req.category}")
             
+            print(f"\n🔍 SCRAPING MARKETPLACE...")
+            print(f"   URL: {analysis_req.marketplace_url}")
+            print(f"   Scroll count: {25 if max_items == 10 else 50}")
             # Scrape - pass location info for filtering
-            scroll_count = 15 if max_items == 10 else 30  # More scrolls = more items loaded
+            scroll_count = 25 if max_items == 10 else 50  # More scrolls = more items loaded
             listings = scraper.scrape_marketplace(
                 analysis_req.marketplace_url, 
                 scroll_count, 
@@ -213,29 +255,44 @@ def process_analysis(request_id):
                 state=analysis_req.state
             )
             if not listings:
-                raise Exception("No listings found")
+                error_msg = "No listings found. This could mean:\n"
+                error_msg += "   • Facebook returned no results for this search\n"
+                error_msg += "   • All listings were filtered out ($0, $1, trade-only, etc.)\n"
+                error_msg += "   • Facebook is blocking automated access\n"
+                error_msg += "   • The page took too long to load (timeout)\n"
+                error_msg += f"   • Check the scraper logs above for specific details"
+                raise Exception(error_msg)
+            
+            print(f"✅ Found {len(listings)} listings\n")
             
             # Limit results for free tier
             if max_items > 0:
                 listings = listings[:max_items]
+                print(f"📊 Limited to {len(listings)} items based on plan")
             
             analysis_req.items_found = len(listings)
             db.session.commit()
             
             # Download images
+            print(f"\n📸 Downloading images...")
             scraper.download_all_images(log)
+            print(f"✅ Images downloaded\n")
             
             # AI Analysis
+            print(f"🤖 AI ANALYSIS STARTING...")
             analyzed = scraper.analyze_all_listings(OPENAI_API_KEY, analysis_req.category, log)
             
             buy_count = sum(1 for l in analyzed if l.get('recommendation') == 'BUY')
             analysis_req.buy_recommendations = buy_count
+            print(f"✅ Analysis complete - {buy_count} BUY recommendations\n")
             
             # Export to Excel
+            print(f"📊 Exporting to Excel...")
             os.makedirs('results', exist_ok=True)
             timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
             filename = f'results/user_{analysis_req.user_id}_{timestamp}.xlsx'
             scraper.export_to_excel(filename, log)
+            print(f"✅ Exported to {filename}\n")
             
             analysis_req.result_file = filename
             analysis_req.status = 'completed'
@@ -243,10 +300,28 @@ def process_analysis(request_id):
             
             scraper.cleanup()
             
+            debug_file.close()
+            print(f"📝 Debug log saved to: {debug_log_path}")
+            
+            print(f"\n{'='*60}")
+            print(f"✅ ANALYSIS COMPLETE - Request ID: {request_id}")
+            print(f"{'='*60}\n")
+            
         except Exception as e:
             analysis_req.status = 'failed'
             analysis_req.error_message = str(e)
-            print(f"Error processing request {request_id}: {e}")
+            
+            # Close debug file on error
+            try:
+                debug_file.close()
+                print(f"📝 Debug log saved to: {debug_log_path}")
+            except:
+                pass
+            
+            print(f"\n{'='*60}")
+            print(f"❌ ERROR - Request ID: {request_id}")
+            print(f"Error: {e}")
+            print(f"{'='*60}\n")
         
         finally:
             # Retry database commit with fresh connection if SSL error
@@ -282,6 +357,7 @@ def signup():
         email = request.form.get('email', '').strip()
         password = request.form.get('password', '')
         confirm_password = request.form.get('confirm_password', '')
+        terms_accepted = request.form.get('terms_accepted') == 'on'
         
         # Server-side validation
         errors = []
@@ -301,6 +377,9 @@ def signup():
         if password != confirm_password:
             errors.append('Passwords do not match')
         
+        if not terms_accepted:
+            errors.append('You must accept the Terms of Service to continue')
+        
         if User.query.filter_by(email=email).first():
             errors.append('Email already registered')
         
@@ -319,15 +398,23 @@ def signup():
             email=email,
             password_hash=generate_password_hash(password),
             subscription_status='active',  # Free tier is active by default
-            subscription_plan='free'  # Start with free tier
+            subscription_plan='free',  # Start with free tier
+            terms_accepted=True,
+            terms_accepted_date=datetime.utcnow()
         )
         db.session.add(user)
         db.session.commit()
         
-        login_user(user)
+        login_user(user, remember=True)  # Remember user for 30 days
         return redirect(url_for('dashboard'))  # Go straight to dashboard
     
     return render_template('signup.html')
+
+
+@app.route('/terms')
+def terms():
+    """Terms of Service page"""
+    return render_template('terms.html')
 
 
 @app.route('/login', methods=['GET', 'POST'])
@@ -348,7 +435,7 @@ def login():
         if not check_password_hash(user.password_hash, password):
             return render_template('login.html', error='Incorrect password', email=email)
         
-        login_user(user)
+        login_user(user, remember=True)  # Remember user for 30 days
         return redirect(url_for('dashboard'))
     
     return render_template('login.html')
@@ -401,6 +488,30 @@ def update_account():
         flash('Account settings updated successfully', 'success')
     else:
         flash('No changes to save', 'info')
+    
+    return redirect(url_for('settings'))
+
+
+@app.route('/settings/defaults', methods=['POST'])
+@login_required
+def update_search_defaults():
+    """Update default search settings"""
+    default_location = request.form.get('default_location', '').strip()
+    default_radius = request.form.get('default_radius', '25')
+    
+    if not default_location:
+        flash('Default location is required', 'error')
+        return redirect(url_for('settings'))
+    
+    try:
+        current_user.default_location = default_location
+        current_user.default_radius = int(default_radius)
+        db.session.commit()
+        flash('Search defaults saved successfully', 'success')
+    except Exception as e:
+        db.session.rollback()
+        flash('Error saving search defaults. Please try again.', 'error')
+        print(f"Error saving defaults: {e}")
     
     return redirect(url_for('settings'))
 
@@ -642,7 +753,82 @@ def dashboard():
     """Main dashboard"""
     requests = AnalysisRequest.query.filter_by(user_id=current_user.id)\
         .order_by(AnalysisRequest.created_at.desc()).limit(20).all()
-    return render_template('dashboard.html', user=current_user, requests=requests)
+    
+    # Parse default location into city and state if available
+    default_city = ''
+    default_state = ''
+    if current_user.default_location:
+        parts = current_user.default_location.split(', ')
+        if len(parts) >= 2:
+            default_city = parts[0]
+            default_state = parts[1]
+    
+    return render_template('dashboard.html', 
+                         user=current_user, 
+                         requests=requests,
+                         default_city=default_city,
+                         default_state=default_state,
+                         default_radius=current_user.default_radius or 25)
+
+
+@app.route('/api/analysis-status/<int:request_id>', methods=['GET'])
+@login_required
+def get_analysis_status(request_id):
+    """Get real-time status of an analysis request with AI time estimate"""
+    analysis_req = AnalysisRequest.query.filter_by(id=request_id, user_id=current_user.id).first()
+    
+    if not analysis_req:
+        return jsonify({'error': 'Request not found'}), 404
+    
+    # Calculate estimated time remaining
+    estimated_time = None
+    progress_percentage = 0
+    
+    if analysis_req.status == 'pending':
+        estimated_time = 'Starting analysis...'
+        progress_percentage = 5
+    elif analysis_req.status == 'processing':
+        # Calculate time based on when request was created
+        elapsed_seconds = (datetime.utcnow() - analysis_req.created_at).total_seconds()
+        
+        # Get user's plan to estimate items
+        plan = STRIPE_PLANS.get(current_user.subscription_plan, STRIPE_PLANS['free'])
+        max_items = plan.get('max_results', 10)
+        
+        # Estimate: ~2-3 min for scraping + 1 sec per item for AI analysis
+        estimated_total = 120 + (max_items * 1.5)  # seconds
+        
+        if elapsed_seconds < 120:
+            estimated_time = f'{int(120 - elapsed_seconds)}s - Scraping marketplace...'
+            progress_percentage = int((elapsed_seconds / 120) * 60)
+        else:
+            remaining = max(0, estimated_total - elapsed_seconds)
+            if remaining > 0:
+                estimated_time = f'{int(remaining)}s - AI analyzing deals...'
+                progress_percentage = 60 + int(((elapsed_seconds - 120) / (estimated_total - 120)) * 35)
+            else:
+                estimated_time = 'Almost done...'
+                progress_percentage = 95
+    elif analysis_req.status == 'completed':
+        estimated_time = 'Complete!'
+        progress_percentage = 100
+    elif analysis_req.status == 'failed':
+        estimated_time = 'Failed'
+        progress_percentage = 0
+    
+    return jsonify({
+        'id': analysis_req.id,
+        'status': analysis_req.status,
+        'items_found': analysis_req.items_found,
+        'buy_recommendations': analysis_req.buy_recommendations,
+        'created_at': analysis_req.created_at.isoformat(),
+        'completed_at': analysis_req.completed_at.isoformat() if analysis_req.completed_at else None,
+        'error_message': analysis_req.error_message,
+        'estimated_time': estimated_time,
+        'progress_percentage': progress_percentage,
+        'category': analysis_req.category,
+        'location': analysis_req.location
+    })
 
 
 @app.route('/api/submit-analysis', methods=['POST'])
@@ -667,20 +853,44 @@ def submit_analysis():
     # Build formatted location string
     location = f"{city}, {state}"
     
-    # Build Facebook Marketplace URL
-    # Facebook Marketplace current URL format
+    # Facebook Marketplace category IDs (actual IDs from Facebook)
+    CATEGORY_IDS = {
+        'electronics': '479353692612078',
+        'vehicles': '807311116016125',
+        'property_rentals': '1604305209825815',
+        'apparel': '1254302248021423',
+        'classifieds': '2327497747508781',
+        'entertainment': '193969174053419',
+        'family': '1462737027347828',
+        'free': '530197597481150',
+        'garden': '1591301557848606',
+        'hobbies': '274028226415734',
+        'home_goods': '378182092865090',
+        'home_sales': '842800272725548',
+        'musical_instruments': '545738362543769',
+        'office_supplies': '1565925863657113',
+        'pet_supplies': '1551962298411833',
+        'sporting_goods': '1436253183298758',
+        'toys': '871582113057456',
+        'auto_parts': '1413315862238631'
+    }
     
-    if category:
-        # Category-specific URL: https://www.facebook.com/marketplace/category/electronics?daysSinceListed=1&radius=20&lat=35.7796&long=-78.6382
-        # We'll use the simpler format without exact coordinates
-        marketplace_url = f"https://www.facebook.com/marketplace/category/{category}?radius={radius}"
+    # Build Facebook Marketplace URL with proper format
+    city_slug = city.lower().replace(' ', '-')
+    
+    if category and category in CATEGORY_IDS:
+        # Category-specific URL with actual Facebook category_id
+        marketplace_url = f"https://www.facebook.com/marketplace/{city_slug}/search?category_id={CATEGORY_IDS[category]}&radius={radius}"
         if keywords:
-            marketplace_url += f"&query={keywords}"
+            encoded_keywords = quote_plus(keywords)
+            marketplace_url += f"&query={encoded_keywords}"
+    elif keywords:
+        # Keyword search without category
+        encoded_keywords = quote_plus(keywords)
+        marketplace_url = f"https://www.facebook.com/marketplace/{city_slug}/search?query={encoded_keywords}&radius={radius}"
     else:
-        # General search URL
-        marketplace_url = f"https://www.facebook.com/marketplace/search?radius={radius}"
-        if keywords:
-            marketplace_url += f"&query={keywords}"
+        # General browse (all categories)
+        marketplace_url = f"https://www.facebook.com/marketplace/{city_slug}/search?radius={radius}"
     
     # Create request
     analysis_req = AnalysisRequest(
@@ -788,6 +998,8 @@ def view_report(request_id):
     
     results = []
     total_profit = 0
+    search_city = (analysis_req.city or '').strip().lower()
+    search_state = (analysis_req.state or '').strip().lower()
     
     # If completed, read the Excel file to get results
     if analysis_req.status == 'completed' and analysis_req.result_file:
@@ -796,6 +1008,17 @@ def view_report(request_id):
                 df = pd.read_excel(analysis_req.result_file)
                 
                 for _, row in df.iterrows():
+                    listing_location = ''
+                    if pd.notna(row.get('listing_location')):
+                        listing_location = str(row.get('listing_location')).strip()
+                    elif pd.notna(row.get('location')):
+                        listing_location = str(row.get('location')).strip()
+
+                    if search_city and search_state and listing_location:
+                        normalized_location = listing_location.lower()
+                        if search_city not in normalized_location or search_state not in normalized_location:
+                            continue
+
                     profit = 0
                     if pd.notna(row.get('potential_profit')):
                         try:
@@ -827,6 +1050,15 @@ def view_report(request_id):
                         except:
                             pass
                     
+                    # Parse estimated resale value (single value, not range)
+                    estimated_resale = None
+                    if pd.notna(row.get('estimated_resale_value')):
+                        try:
+                            resale_str = str(row['estimated_resale_value']).replace('$', '').replace(',', '').strip()
+                            estimated_resale = float(resale_str)
+                        except:
+                            pass
+                    
                     # Convert local image path to web-accessible URL
                     image_url = None
                     if pd.notna(row.get('image_path')):
@@ -839,9 +1071,11 @@ def view_report(request_id):
                     item = {
                         'title': row.get('title', row.get('item_name', 'N/A')),
                         'price': row.get('price', 'N/A'),
+                        'listing_location': listing_location,
                         'resale_min': resale_min,
                         'resale_max': resale_max,
                         'offer_price': offer_price,
+                        'estimated_resale_value': estimated_resale,
                         'profit_estimate': profit,
                         'recommendation': row.get('recommendation', ''),
                         'ai_confidence': row.get('profitability_score', ''),
